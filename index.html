@@ -3,1632 +3,2021 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ÔN TẬP TRẮC NGHIỆM - Phân tích và quản lý yêu cầu</title>
+  <title>Ôn Tập Trắc Nghiệm - Phân Tích và Quản Lý Yêu Cầu</title>
   <style>
     :root {
-      --primary: #1a4b8c;
-      --primary-light: #2563eb;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --success-border: #86efac;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --danger-border: #fca5a5;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
       --bg: #f1f5f9;
       --card: #ffffff;
-      --border: #cbd5e1;
-      --text: #1e293b;
+      --text: #0f172a;
       --muted: #64748b;
-      --success: #16a34a;
-      --danger: #dc2626;
-      --warning: #f59e0b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Roboto, -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: white;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      opacity: 0.9;
+      margin-top: 0.3rem;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+    }
 
     /* Home Screen */
-    .home-wrapper {
-      max-width: 1040px; width: 100%; margin: 40px auto; padding: 0 20px; flex: 1;
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.1rem;
+      margin-top: 1rem;
     }
-    .home-header {
-      text-align: center; margin-bottom: 36px; background: #fff; padding: 32px 24px;
-      border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
-      border-top: 5px solid var(--primary);
-    }
-    .home-header h1 { font-size: 26px; color: var(--primary); margin-bottom: 8px; }
-    .home-header p { color: var(--muted); font-size: 15px; }
 
-    .deck-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px;
-    }
     .deck-card {
-      background: #fff; border-radius: 12px; padding: 24px; border: 1.5px solid #e2e8f0;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.04); display: flex; flex-direction: column;
-      justify-content: space-between; transition: transform 0.15s, border-color 0.15s;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
-    .deck-card:hover { transform: translateY(-3px); border-color: var(--primary-light); }
-    .deck-tag {
-      display: inline-block; font-size: 12px; font-weight: 700; padding: 4px 10px;
-      border-radius: 99px; background: #eff6ff; color: var(--primary-light); margin-bottom: 12px;
+
+    .deck-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    }
+
+    .deck-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      margin-bottom: 0.6rem;
       width: fit-content;
     }
-    .deck-card h3 { font-size: 18px; color: #0f172a; margin-bottom: 8px; }
-    .deck-card p { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
-    .deck-meta {
-      display: flex; justify-content: space-between; align-items: center; font-size: 13px;
-      font-weight: 600; color: #475569; padding-top: 14px; border-top: 1px solid #f1f5f9;
-      margin-bottom: 16px;
-    }
-    .deck-actions { display: flex; gap: 8px; }
 
-    /* Top Header */
-    .topbar {
-      background: #fff;
-      border-bottom: 4px solid transparent;
-      border-image: repeating-linear-gradient(45deg, #1a4b8c, #1a4b8c 12px, #e2e8f0 12px, #e2e8f0 24px) 1;
-      padding: 10px 24px;
+    .deck-card.full .deck-badge {
+      background: #fef3c7;
+      color: #b45309;
+    }
+
+    .deck-card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .deck-card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+    }
+
+    .deck-actions {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
-      position: sticky;
-      top: 0;
-      z-index: 50;
+      gap: 0.5rem;
       flex-wrap: wrap;
-      gap: 10px;
     }
 
-    .timer-box {
-      background: #0f294a; color: #38bdf8; font-family: 'Courier New', monospace;
-      font-size: 24px; font-weight: 700; padding: 6px 16px; border-radius: 6px;
-      letter-spacing: 2px; border: 2px solid #1e3a8a;
-    }
-    .timer-box.urgent { color: #f87171; animation: pulse 1s infinite; }
-    @keyframes pulse { 50% { opacity: 0.7; } }
-
-    .top-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
     .btn {
-      padding: 8px 16px; border-radius: 6px; border: none; font-weight: 600; font-size: 13px;
-      cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: #13386b; }
-    .btn-submit { background: #059669; color: #fff; }
-    .btn-submit:hover { background: #047857; }
-    .btn-check { background: #2563eb; color: #fff; margin-top: 16px; }
-    .btn-check:hover { background: #1d4ed8; }
-    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
-    .btn-outline:hover { background: #f1f5f9; }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-    /* Main Content */
-    .container {
-      max-width: 1120px; width: 100%; margin: 24px auto; padding: 0 20px; flex: 1;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
     }
 
-    .question-card {
-      background: var(--card); border-radius: 10px; padding: 28px 32px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.05); border: 1px solid #e2e8f0;
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+      flex: 1;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-outline {
+      background: white;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-success:hover {
+      background: #15803d;
+    }
+
+    /* Quiz Top Bar */
+    .quiz-toolbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.2rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      position: sticky;
+      top: 0.5rem;
+      z-index: 20;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .quiz-title {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .stat-pill {
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      background: var(--bg);
+    }
+
+    .stat-pill.correct {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .stat-pill.wrong {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      margin-bottom: 1.2rem;
+      box-shadow: var(--shadow);
     }
 
     .q-header {
-      display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px;
-      padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; gap: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+      gap: 0.5rem;
     }
-    .q-title { font-size: 16px; font-weight: 700; color: var(--primary); }
-    .q-badge {
-      font-size: 12px; padding: 3px 10px; border-radius: 99px; background: #eff6ff;
-      color: var(--primary-light); font-weight: 600; border: 1px solid #bfdbfe;
-    }
-    .status-pill {
-      font-size: 12px; padding: 3px 10px; border-radius: 99px; font-weight: 700;
-    }
-    .status-pill.ok { background: #dcfce7; color: #166534; }
-    .status-pill.no { background: #fee2e2; color: #991b1b; }
 
-    .flag-label {
-      display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); cursor: pointer; white-space: nowrap;
+    .q-num {
+      font-weight: 700;
+      color: var(--primary);
+      font-size: 0.95rem;
     }
-    .flag-label input { accent-color: var(--warning); width: 15px; height: 15px; }
 
-    .q-prompt { font-size: 15.5px; line-height: 1.6; margin-bottom: 22px; color: #0f172a; white-space: pre-line; }
+    .q-type-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 0.2rem 0.6rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--muted);
+    }
 
-    /* Single & Multi Choice */
-    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-    @media (max-width: 768px) { .options-grid { grid-template-columns: 1fr; } }
+    .q-text {
+      font-size: 1.03rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      white-space: pre-line;
+    }
+
+    /* Single & Multi Choice Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
 
     .option-item {
-      display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
-      border: 1.5px solid var(--border); border-radius: 8px; cursor: pointer;
-      transition: all 0.15s; background: #fff;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      transition: all 0.12s ease;
+      background: #fff;
+      user-select: none;
     }
-    .option-item:hover { border-color: var(--primary-light); background: #f8fafc; }
-    .option-item.selected { border-color: var(--primary); background: #eff6ff; }
-    .option-item.correct { border-color: var(--success); background: #f0fdf4; }
-    .option-item.wrong { border-color: var(--danger); background: #fef2f2; }
 
-    .opt-letter { font-weight: 700; color: var(--primary); min-width: 22px; margin-top: 1px; }
-    .opt-input { margin-top: 4px; accent-color: var(--primary); width: 16px; height: 16px; cursor: pointer; }
-    .opt-text { font-size: 14.5px; line-height: 1.5; flex: 1; }
-
-    /* True / False Grid */
-    .tf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .tf-grid { grid-template-columns: 1fr; } }
-    .tf-item {
-      border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; background: #f8fafc;
-      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    .option-item:hover:not(.locked) {
+      border-color: var(--primary);
+      background: var(--primary-light);
     }
-    .tf-statement { font-size: 14px; line-height: 1.5; color: #1e293b; }
-    .tf-controls { display: flex; gap: 10px; }
+
+    .option-item.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-item.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+    }
+
+    .option-item.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    .option-item.missed {
+      border-color: var(--success);
+      border-style: dashed;
+      background: #f0fdf4;
+    }
+
+    .option-marker {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .option-item.multi .option-marker {
+      border-radius: 6px;
+    }
+
+    .option-item.selected .option-marker {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+    }
+
+    .option-item.correct .option-marker {
+      border-color: var(--success);
+      background: var(--success);
+      color: white;
+    }
+
+    .option-item.wrong .option-marker {
+      border-color: var(--danger);
+      background: var(--danger);
+      color: white;
+    }
+
+    /* True / False Statements */
+    .tf-table {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .tf-row {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      background: #fff;
+    }
+
+    .tf-row.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .tf-row.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .tf-statement {
+      flex: 1;
+      min-width: 220px;
+      font-size: 0.95rem;
+    }
+
+    .tf-buttons {
+      display: flex;
+      gap: 0.45rem;
+    }
+
     .tf-btn {
-      flex: 1; padding: 7px; border-radius: 6px; border: 1.5px solid var(--border);
-      background: #fff; font-weight: 600; font-size: 13px; cursor: pointer; text-align: center;
+      padding: 0.4rem 0.9rem;
+      border-radius: 7px;
+      border: 1.5px solid var(--border);
+      background: white;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
     }
-    .tf-btn.active-true, .tf-btn.active-false { border-color: var(--primary); background: #dbeafe; color: var(--primary); }
-    .tf-btn.res-correct { border-color: var(--success) !important; background: #dcfce7 !important; color: #166534 !important; }
-    .tf-btn.res-wrong { border-color: var(--danger) !important; background: #fee2e2 !important; color: #991b1b !important; }
 
-    /* Drag & Drop / Click-to-Assign */
-    .dnd-bank {
-      display: flex; flex-wrap: wrap; gap: 10px; padding: 14px; background: #f8fafc;
-      border: 1px dashed #94a3b8; border-radius: 8px; margin-bottom: 20px; min-height: 54px;
+    .tf-btn:hover:not(:disabled) {
+      border-color: var(--primary);
     }
-    .dnd-chip {
-      padding: 8px 14px; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc;
-      border-radius: 6px; font-size: 13.5px; font-weight: 600; cursor: grab; user-select: none;
-    }
-    .dnd-chip.active-chip { outline: 2px solid var(--primary); background: #bae6fd; }
-    .dnd-chip.used { opacity: 0.45; cursor: default; }
 
-    .dnd-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-    @media (max-width: 768px) { .dnd-slots { grid-template-columns: 1fr; } }
-    .dnd-slot-box {
-      border: 1.5px dashed #94a3b8; border-radius: 8px; padding: 14px; background: #fff;
-      min-height: 92px; display: flex; flex-direction: column; justify-content: space-between; cursor: pointer;
+    .tf-btn.active-true {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
     }
-    .dnd-slot-label { font-size: 13.5px; font-weight: 700; color: #334155; margin-bottom: 8px; }
-    .dnd-slot-content {
-      padding: 8px 12px; border-radius: 6px; background: #f1f5f9; color: var(--muted);
-      font-size: 13.5px; text-align: center; border: 1px solid #e2e8f0;
+
+    .tf-btn.active-false {
+      background: #475569;
+      border-color: #475569;
+      color: white;
     }
-    .dnd-slot-content.filled { background: #eff6ff; color: var(--primary); font-weight: 600; border-color: #93c5fd; }
-    .dnd-slot-content.res-correct { background: #dcfce7; color: #166534; border-color: var(--success); }
-    .dnd-slot-content.res-wrong { background: #fee2e2; color: #991b1b; border-color: var(--danger); }
+
+    /* Matching / Drag-Drop or Click-to-Assign */
+    .match-pool {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 0.85rem;
+      background: #f8fafc;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .match-pool-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .pool-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .draggable-chip {
+      background: white;
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    .draggable-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .draggable-chip.selected-chip {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: white;
+      font-weight: 600;
+    }
+
+    .match-targets {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .target-box {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      background: #fff;
+    }
+
+    .target-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      margin-bottom: 0.5rem;
+      color: #1e293b;
+    }
+
+    .drop-zone {
+      min-height: 46px;
+      border: 1.5px dashed #94a3b8;
+      border-radius: 8px;
+      padding: 0.55rem 0.8rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .drop-zone:hover:not(.locked) {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .drop-zone.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .drop-zone.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: #14532d;
+    }
+
+    .drop-zone.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: #7f1d1d;
+    }
+
+    .remove-chip-btn {
+      background: rgba(0,0,0,0.08);
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      cursor: pointer;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    /* Submit button for multi/tf/match */
+    .check-btn-wrap {
+      margin-top: 0.9rem;
+    }
 
     /* Explanation Box */
-    .explanation {
-      margin-top: 20px; padding: 14px 18px; border-radius: 8px;
-      font-size: 14px; line-height: 1.55;
-    }
-    .explanation.exp-ok {
-      background: #f0fdf4; border-left: 4px solid var(--success); color: #14532d;
-    }
-    .explanation.exp-no {
-      background: #fef2f2; border-left: 4px solid var(--danger); color: #7f1d1d;
+    .explanation-box {
+      margin-top: 1rem;
+      padding: 0.95rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border-left: 4px solid var(--primary);
+      background: #f8fafc;
+      display: none;
     }
 
-    /* Bottom Navigation Bar */
-    .bottombar {
-      background: #fff; border-top: 1px solid var(--border); padding: 12px 24px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-      position: sticky; bottom: 0; z-index: 40;
+    .explanation-box.show {
+      display: block;
     }
-    .exam-title { background: var(--primary); color: #fff; padding: 8px 14px; border-radius: 6px; }
-    .exam-title h5 { font-size: 13px; text-transform: uppercase; }
-    .exam-title span { font-size: 11.5px; opacity: 0.9; }
 
-    .q-nav-pills { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
-    .pill {
-      width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
-      background: #f8fafc; font-size: 12.5px; font-weight: 700; color: var(--muted);
-      cursor: pointer; display: flex; align-items: center; justify-content: center; position: relative;
+    .explanation-box.is-correct {
+      border-left-color: var(--success);
+      background: #f0fdf4;
     }
-    .pill.current { outline: 2.5px solid var(--primary); transform: scale(1.1); }
-    .pill.flagged::after {
-      content: ''; width: 8px; height: 8px; background: var(--warning); border-radius: 50%;
-      position: absolute; top: -1px; right: -1px;
-    }
-    .pill.grade-correct { background: var(--success) !important; color: #fff !important; border-color: var(--success) !important; }
-    .pill.grade-wrong { background: var(--danger) !important; color: #fff !important; border-color: var(--danger) !important; }
 
-    /* Result Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.6); display: none;
-      align-items: center; justify-content: center; z-index: 100; padding: 20px;
+    .explanation-box.is-wrong {
+      border-left-color: var(--danger);
+      background: #fef2f2;
     }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff; border-radius: 12px; max-width: 460px; width: 100%; padding: 28px;
-      text-align: center; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
-    }
-    .score-circle {
-      width: 110px; height: 110px; border-radius: 50%; background: #eff6ff; border: 5px solid var(--primary);
-      margin: 16px auto; display: flex; flex-direction: column; align-items: center; justify-content: center;
-    }
-    .score-circle strong { font-size: 28px; color: var(--primary); }
-    .score-circle span { font-size: 12px; color: var(--muted); }
-    .modal-stats { display: flex; justify-content: space-around; margin: 18px 0; font-size: 14px; }
-    .modal-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 
-    .hidden { display: none !important; }
+    .exp-status {
+      font-weight: 700;
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .explanation-box.is-correct .exp-status {
+      color: var(--success);
+    }
+
+    .explanation-box.is-wrong .exp-status {
+      color: var(--danger);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 1.25rem;
+      }
+      .quiz-toolbar {
+        position: static;
+      }
+    }
   </style>
 </head>
 <body>
+  <header>
+    <h1>Ôn Tập Trắc Nghiệm — Phân Tích &amp; Quản Lý Yêu Cầu</h1>
+    <p>Chấm điểm tức thì • Giải thích chi tiết • Hỗ trợ trộn đề ngẫu nhiên</p>
+  </header>
 
-  <!-- HOME VIEW -->
-  <div id="homeView" class="home-wrapper">
-    <div class="home-header">
-      <h1>HỆ THỐNG LUYỆN TẬP TRẮC NGHIỆM</h1>
-      <p>Môn học: Phân tích và Quản lý Yêu cầu (Requirements Engineering) • Chế độ chấm điểm tức thì từng câu</p>
-    </div>
-
-    <div class="deck-grid">
-      <div class="deck-card">
-        <div>
-          <span class="deck-tag">CHƯƠNG 1 • BÀI 1</span>
-          <h3>Tổng quan Kỹ nghệ Yêu cầu & AI trong RE</h3>
-          <p>Quy tắc 1:10:100, ba mức yêu cầu (Business/User/System), mô hình SDLC, FURPS+, Prompt Engineering (RICE) và vai trò của AI.</p>
-        </div>
-        <div>
-          <div class="deck-meta">
-            <span>Số lượng: 25 câu hỏi</span>
-            <span>Thời gian: 30 phút</span>
+  <div class="container">
+    <!-- HOME VIEW -->
+    <div id="home-view">
+      <div class="home-grid">
+        <div class="deck-card">
+          <div>
+            <span class="deck-badge">Chương 1</span>
+            <h2>Bài 1: Tổng quan &amp; Phân loại Yêu cầu</h2>
+            <p>Khái niệm RE, Stakeholder, phân loại BR / UR / SR, tiêu chuẩn INVEST, Acceptance Criteria &amp; đặc tả hệ thống AI. (25 câu)</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" style="flex:1" onclick="startExam('bai1', false)">Bắt đầu làm bài</button>
-            <button class="btn btn-outline" onclick="startExam('bai1', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('bai1', false)">Làm bài</button>
+            <button class="btn btn-outline" onclick="startQuiz('bai1', true)">Trộn đề</button>
           </div>
         </div>
-      </div>
 
-      <div class="deck-card">
-        <div>
-          <span class="deck-tag">CHƯƠNG 2 • BÀI 2</span>
-          <h3>Thu thập & Phân tích Xác định Yêu cầu (NEED)</h3>
-          <p>Tháp yêu cầu (NEED–FEAT–UC/SUPL), truy vết hai chiều, phụ thuộc yêu cầu, kỹ thuật phỏng vấn, Brainstorming, MoSCoW và NLP/Sentiment Analysis.</p>
-        </div>
-        <div>
-          <div class="deck-meta">
-            <span>Số lượng: 21 câu hỏi</span>
-            <span>Thời gian: 25 phút</span>
+        <div class="deck-card">
+          <div>
+            <span class="deck-badge">Chương 2</span>
+            <h2>Bài 2: Khám phá &amp; Thu thập Yêu cầu</h2>
+            <p>Tháp yêu cầu, Traceability, Affinity Diagram, MoSCoW, 5 Whys, User Story Map, MVP &amp; NLP/LLM. (21 câu)</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" style="flex:1" onclick="startExam('bai2', false)">Bắt đầu làm bài</button>
-            <button class="btn btn-outline" onclick="startExam('bai2', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('bai2', false)">Làm bài</button>
+            <button class="btn btn-outline" onclick="startQuiz('bai2', true)">Trộn đề</button>
           </div>
         </div>
-      </div>
 
-      <div class="deck-card">
-        <div>
-          <span class="deck-tag">CHƯƠNG 3 • BÀI 3</span>
-          <h3>Mô hình hóa Nghiệp vụ (BPMN) & Kế hoạch RMP</h3>
-          <p>Kế hoạch quản lý yêu cầu (RMP) cho Agile/DevOps, chuẩn ký hiệu BPMN 2.0, trích xuất luật nghiệp vụ, LLM sinh BPMN và Process Mining.</p>
-        </div>
-        <div>
-          <div class="deck-meta">
-            <span>Số lượng: 16 câu hỏi</span>
-            <span>Thời gian: 20 phút</span>
+        <div class="deck-card">
+          <div>
+            <span class="deck-badge">Chương 3</span>
+            <h2>Bài 3: Lập kế hoạch &amp; Mô hình hóa Quy trình</h2>
+            <p>RMP (Waterfall/Agile/Hybrid), BPMN 2.0 (Descriptive, Analytical, Executable), Decision Table/Tree &amp; Process Mining. (18 câu)</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" style="flex:1" onclick="startExam('bai3', false)">Bắt đầu làm bài</button>
-            <button class="btn btn-outline" onclick="startExam('bai3', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('bai3', false)">Làm bài</button>
+            <button class="btn btn-outline" onclick="startQuiz('bai3', true)">Trộn đề</button>
           </div>
         </div>
-      </div>
 
-      <div class="deck-card" style="border-color: #93c5fd; background: #f8fafc;">
-        <div>
-          <span class="deck-tag" style="background: #dbeafe; color: #1e40af;">TỔNG HỢP • FULL 3 BÀI</span>
-          <h3>Đề Thi Tổng Hợp Toàn Bộ 3 Chương</h3>
-          <p>Gộp toàn bộ 62 câu hỏi từ Bài 1, Bài 2 và Bài 3 để ôn tập tổng lực trước kỳ thi đánh giá.</p>
-        </div>
-        <div>
-          <div class="deck-meta">
-            <span>Số lượng: 62 câu hỏi</span>
-            <span>Thời gian: 60 phút</span>
+        <div class="deck-card full">
+          <div>
+            <span class="deck-badge">Tổng Hợp</span>
+            <h2>Đề Tổng Hợp Full 3 Bài</h2>
+            <p>Toàn bộ ngân hàng câu hỏi trắc nghiệm từ Bài 1, Bài 2 và Bài 3 để rà soát kiến thức tổng thể. (64 câu)</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-submit" style="flex:1" onclick="startExam('all', true)">Làm đề tổng hợp (Trộn)</button>
-            <button class="btn btn-outline" onclick="startExam('all', false)">Theo thứ tự</button>
+            <button class="btn btn-primary" onclick="startQuiz('full', false)">Làm toàn bộ</button>
+            <button class="btn btn-outline" onclick="startQuiz('full', true)">Trộn toàn bộ</button>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <!-- QUIZ VIEW -->
-  <div id="quizView" class="hidden" style="display:flex; flex-direction:column; min-height:100vh;">
-    <header class="topbar">
-      <div style="display:flex; align-items:center; gap:12px;">
-        <button class="btn btn-outline" onclick="goHome()">← Trang chủ</button>
-        <div class="timer-box" id="timerDisplay">20:00</div>
+    <!-- QUIZ VIEW -->
+    <div id="quiz-view" class="hidden">
+      <div class="quiz-toolbar">
+        <div class="toolbar-left">
+          <button class="btn btn-outline" onclick="goHome()">← Trang chủ</button>
+          <span class="quiz-title" id="quiz-title">Đang làm bài</span>
+        </div>
+        <div class="stats-bar">
+          <span class="stat-pill" id="stat-progress">0/0 câu</span>
+          <span class="stat-pill correct" id="stat-correct">Đúng: 0</span>
+          <span class="stat-pill wrong" id="stat-wrong">Sai: 0</span>
+          <button class="btn btn-outline" onclick="restartCurrentQuiz()">Làm lại</button>
+        </div>
       </div>
 
-      <div class="top-actions">
-        <button class="btn btn-outline" onclick="shuffleAndRestart()">Trộn đề & Làm lại</button>
-        <button class="btn btn-submit" id="submitBtn" onclick="submitQuiz()">TỔNG KẾT ĐIỂM</button>
-      </div>
-    </header>
-
-    <main class="container">
-      <div class="question-card" id="questionContainer"></div>
-    </main>
-
-    <footer class="bottombar">
-      <div class="exam-title">
-        <h5 id="footerTitle">BÀI KIỂM TRA</h5>
-        <span>Chọn đáp án để xem đúng/sai ngay</span>
-      </div>
-
-      <div class="q-nav-pills" id="navPills"></div>
-
-      <div style="display:flex; gap:8px;">
-        <button class="btn btn-outline" id="prevBtn" onclick="navigate(-1)">← Câu trước</button>
-        <button class="btn btn-primary" id="nextBtn" onclick="navigate(1)">Câu tiếp theo →</button>
-      </div>
-    </footer>
-  </div>
-
-  <!-- RESULT MODAL -->
-  <div class="modal-backdrop" id="resultModal">
-    <div class="modal">
-      <h2 style="color:var(--primary);">TỔNG KẾT BÀI LÀM</h2>
-      <div class="score-circle">
-        <strong id="finalScore">0.0</strong>
-        <span>Thang điểm 10</span>
-      </div>
-      <div class="modal-stats">
-        <div>Đúng: <strong id="correctCount" style="color:var(--success)">0</strong></div>
-        <div>Sai / Chưa làm: <strong id="wrongCount" style="color:var(--danger)">0</strong></div>
-        <div>Tổng câu: <strong id="totalCount">0</strong></div>
-      </div>
-      <div class="modal-actions">
-        <button class="btn btn-primary" onclick="closeModal()">Xem lại bài</button>
-        <button class="btn btn-outline" onclick="shuffleAndRestart()">Làm lại đề này</button>
-        <button class="btn btn-outline" onclick="goHome()">Về trang chủ</button>
-      </div>
+      <div id="questions-container"></div>
     </div>
   </div>
 
   <script>
-    const examBanks = {
-      bai1: {
-        title: 'BÀI 1: TỔNG QUAN KỸ NGHỆ YÊU CẦU',
-        duration: 30 * 60,
-        questions: [
-          {
-            type: 'single',
-            prompt: 'Kỹ nghệ yêu cầu (Requirements Engineering) KHÔNG bao gồm hoạt động nào sau đây?',
-            options: [
-              'Quản lý thay đổi yêu cầu (Requirement Change Management)',
-              'Đặc tả yêu cầu (Requirements Specification)',
-              'Thu thập yêu cầu (Elicitation)',
-              'Lập trình giao diện người dùng (UI Programming)'
-            ],
-            answer: 3,
-            explanation: 'Lập trình giao diện người dùng thuộc giai đoạn Phát triển/Thi công phần mềm (Implementation), không thuộc phạm vi Kỹ nghệ yêu cầu.'
-          },
-          {
-            type: 'single',
-            prompt: 'Hai mảng chính của Kỹ nghệ yêu cầu là gì?',
-            options: [
-              'Đặc tả yêu cầu và Lập trình',
-              'Phát triển yêu cầu và Quản lý yêu cầu',
-              'Phân tích nghiệp vụ và Thiết kế hệ thống',
-              'Thu thập yêu cầu và Kiểm thử yêu cầu'
-            ],
-            answer: 1,
-            explanation: 'Kỹ nghệ yêu cầu gồm 2 mảng lớn: Phát triển yêu cầu (Requirements Development) và Quản lý yêu cầu (Requirements Management).'
-          },
-          {
-            type: 'single',
-            prompt: 'Quy tắc 1:10:100 trong RE nói về điều gì?',
-            options: [
-              'Số lượng yêu cầu tối đa cho dự án: nhỏ : vừa : lớn',
-              'Tỉ lệ chi phí sửa lỗi yêu cầu tăng dần qua các giai đoạn: phân tích : phát triển : triển khai',
-              'Tỉ lệ phân bổ thời gian cho ba pha: elicitation : analysis : specification',
-              'Tỉ lệ số lượng yêu cầu cần thu thập từ mỗi stakeholder tăng qua các giai đoạn: phân tích : thiết kế : lập trình'
-            ],
-            answer: 1,
-            explanation: 'Chi phí sửa một lỗi yêu cầu tăng theo cấp số nhân (1 : 10 : 100) khi phát hiện càng muộn từ Phân tích sang Phát triển và Triển khai.'
-          },
-          {
-            type: 'single',
-            prompt: 'Trong mô hình Agile/Scrum, yêu cầu được quản lý chủ yếu dưới dạng _______?',
-            options: [
-              'Fully-dressed Use Case',
-              'User story trong Product Backlog',
-              'Business Requirements Document (BRD)',
-              'Software Requirements Specification (SRS)'
-            ],
-            answer: 1,
-            explanation: 'Trong Agile/Scrum, các yêu cầu được viết dưới dạng User Story kèm Acceptance Criteria và lưu trong Product Backlog.'
-          },
-          {
-            type: 'single',
-            prompt: 'Yêu cầu phi chức năng (Non-functional Requirement) mô tả điều gì?',
-            options: [
-              'Hệ thống do ai xây dựng, và khi nào xây dựng',
-              'Hệ thống phải làm gì',
-              'Hệ thống tốn bao nhiêu tiền xây dựng',
-              'Hệ thống phải như thế nào'
-            ],
-            answer: 3,
-            explanation: 'Yêu cầu phi chức năng mô tả chất lượng, ràng buộc và cách thức vận hành của hệ thống ("Hệ thống phải tốt/nhanh/an toàn như thế nào").'
-          },
-          {
-            type: 'single',
-            prompt: 'Phát biểu nào mô tả ĐÚNG NHẤT mối quan hệ giữa ba mức yêu cầu: Mức yêu cầu nghiệp vụ (Business), mức yêu cầu người dùng (User), và mức yêu cầu hệ thống (System)?',
-            options: [
-              'Mức User bắt buộc, hai mức còn lại tùy chọn',
-              'Mức Business chi tiết nhất, mức System khái quát nhất',
-              'Ba mức độc lập, không liên quan đến nhau',
-              'Mức Business khái quát nhất, và yêu cầu được cụ thể hóa dần qua mức User đến mức System'
-            ],
-            answer: 3,
-            explanation: 'Yêu cầu đi từ tầm nhìn tổng quát (Business) -> công việc người dùng cần làm (User) -> đặc tả kỹ thuật chi tiết để lập trình (System).'
-          },
-          {
-            type: 'single',
-            prompt: 'Xét yêu cầu: "Hệ thống phải phản hồi trong vòng dưới 2 giây với 5.000 người dùng đồng thời". Cho biết yêu cầu này thuộc loại nào trong FURPS+?',
-            options: [
-              'Functionality',
-              'Reliability',
-              'Performance',
-              'Usability'
-            ],
-            answer: 2,
-            explanation: 'Thời gian phản hồi (< 2 giây) và khả năng chịu tải (5.000 người dùng) là các chỉ số đặc trưng của Performance (Hiệu năng).'
-          },
-          {
-            type: 'single',
-            prompt: 'Kỹ thuật Prompt Engineering mà "Cung cấp 2–3 ví dụ về định dạng đầu ra mong muốn trong prompt" được gọi là: ________?',
-            options: [
-              'Chain-of-thought prompting',
-              'Role-based prompting',
-              'Few-shot prompting',
-              'Constraint-based prompting'
-            ],
-            answer: 2,
-            explanation: 'Few-shot prompting là kỹ thuật đưa một vài ví dụ mẫu (input/output) vào prompt để định hướng cấu trúc câu trả lời của LLM.'
-          },
-          {
-            type: 'single',
-            prompt: 'Mối quan hệ giữa AI và RE được mô tả là: ________?',
-            options: [
-              'Không có mối quan hệ nào',
-              'Một chiều: RE phục vụ AI',
-              'Hai chiều: AI cho RE và RE cho AI systems',
-              'Một chiều: AI phục vụ RE'
-            ],
-            answer: 2,
-            explanation: 'AI và RE có quan hệ tương hỗ hai chiều: dùng AI để tăng tốc hoạt động RE (AI for RE) và áp dụng kỹ thuật RE để đặc tả cho hệ thống AI (RE for AI).'
-          },
-          {
-            type: 'tf',
-            prompt: 'Hãy điền đáp án Đúng hoặc Sai cho mỗi phát biểu dưới đây về các mô hình SDLC:',
-            items: [
-              { text: 'Trong RUP, RE tập trung chủ yếu ở pha Construction.', correct: false },
-              { text: 'Trong DevOps, yêu cầu được kiểm chứng liên tục trong CI/CD pipeline.', correct: true },
-              { text: 'Trong Waterfall, toàn bộ RE được thực hiện ở giai đoạn đầu dự án.', correct: true },
-              { text: 'Trong Agile, yêu cầu được khám phá tăng dần qua từng sprint.', correct: true }
-            ],
-            explanation: 'Trong RUP, hoạt động RE tập trung chủ yếu ở hai pha đầu là Inception và Elaboration, không phải Construction.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Hãy điền đáp án Đúng hoặc Sai cho mỗi phát biểu về Ba nguyên tắc cốt lõi của RE:',
-            items: [
-              { text: '"Làm đúng ngay từ đầu" có nghĩa là cố gắng dự đoán mọi thứ trong tương lai.', correct: false },
-              { text: 'Giao tiếp là trung tâm của RE — BA/RE là cầu nối giữa thế giới nghiệp vụ và kỹ thuật.', correct: true },
-              { text: 'Mỗi yêu cầu viết ra phải trả lời được câu hỏi: "Làm thế nào để biết yêu cầu này đã được thực hiện đúng?".', correct: true },
-              { text: 'RE chỉ quan trọng trong mô hình Waterfall, không cần thiết trong Agile.', correct: false }
-            ],
-            explanation: '"Làm đúng ngay từ đầu" là hiểu đúng và rõ ràng vấn đề hiện tại trước khi code, không phải đoán mò mọi thứ tương lai; RE cần thiết trong mọi mô hình kể cả Agile.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau đây về ứng dụng AI/LLM trong RE đúng hay sai?',
-            items: [
-              { text: 'LLM không thể đóng vai trò "người phỏng vấn ảo", không thể đặt câu hỏi thăm dò để làm rõ yêu cầu mơ hồ. Chỉ con người mới có thể làm điều này.', correct: false },
-              { text: 'LLM có khả năng phân loại tự động yêu cầu theo FURPS+, phát hiện xung đột và trùng lặp giữa các yêu cầu, đề xuất phân rã yêu cầu từ mức NEED xuống FEAT và UC theo Tháp yêu cầu.', correct: true },
-              { text: 'AI có thể hỗ trợ phân tích tự động phản hồi người dùng từ nhiều kênh (app reviews, support tickets, mạng xã hội, khảo sát) để trích xuất các nhu cầu ẩn (latent needs) mà người dùng không phát biểu trực tiếp.', correct: true },
-              { text: 'AI không thể hỗ trợ phân tích tính khả thi và ước lượng độ phức tạp dựa trên dữ liệu lịch sử.', correct: false }
-            ],
-            explanation: 'LLM có thể đóng vai người phỏng vấn ảo gợi ý câu hỏi và AI hoàn toàn có thể hỗ trợ ước lượng độ phức tạp dựa trên dữ liệu lịch sử dự án.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau đây về năng lực hỗ trợ đặc tả của AI đúng hay sai?',
-            items: [
-              { text: 'LLM có thể mô phỏng "góc nhìn stakeholder" để kiểm tra xem một tập yêu cầu có bỏ sót nhu cầu của nhóm người dùng nào không.', correct: true },
-              { text: 'AI không thay thế được việc ra quyết định và phán đoán nghiệp vụ.', correct: true },
-              { text: 'LLM có thể sinh bản nháp SRS từ danh sách UC, viết user story theo chuẩn INVEST, tự động tạo acceptance criteria, và kiểm tra tính nhất quán giữa các phần của tài liệu đặc tả.', correct: true },
-              { text: 'AI không thể hỗ trợ kiểm tra tự động các tiêu chuẩn chất lượng (SMART, INVEST), phát hiện yêu cầu mơ hồ hoặc không kiểm chứng được.', correct: false }
-            ],
-            explanation: 'AI hỗ trợ rất tốt việc rà soát tự động chất lượng yêu cầu theo chuẩn SMART/INVEST và phát hiện từ ngữ mơ hồ.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau đây về vai trò của BA và công cụ AI đúng hay sai?',
-            items: [
-              { text: 'Jira chưa có tính năng nào tích hợp AI để sinh mô tả issue và gợi ý người được gán.', correct: false },
-              { text: 'Vai trò của người làm RE không biến mất — nó chuyển dịch: từ việc tự tay làm mọi thứ sang việc định hướng, kiểm chứng và ra quyết định dựa trên đầu ra do AI hỗ trợ.', correct: true },
-              { text: 'AI áp dụng trong RE hiện nay là công cụ hỗ trợ (augmentation), không phải thay thế (automation).', correct: true },
-              { text: 'AI có thể dự đoán tác động của thay đổi yêu cầu (impact analysis), tự động phân loại và ưu tiên change request, phát hiện requirement bị "mồ côi" trong pipeline CI/CD.', correct: true }
-            ],
-            explanation: 'Atlassian Intelligence trong Jira đã tích hợp AI hỗ trợ viết mô tả, tóm tắt và gợi ý phân công issue.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau đây về giới hạn của AI/LLM trong RE đúng hay sai?',
-            items: [
-              { text: 'AI có thể "đọc vị" ngôn ngữ cơ thể của Stakeholder trong một buổi phỏng vấn.', correct: false },
-              { text: 'AI có thể thay thế con người bằng việc ngồi với một stakeholder đang tức giận, lắng nghe và xoa dịu họ.', correct: false },
-              { text: 'AI không thể xây dựng lòng tin với khách hàng.', correct: true },
-              { text: 'Non-deterministic behavior nghĩa là cùng đầu vào LLM có thể cho đầu ra khác nhau.', correct: true }
-            ],
-            explanation: 'AI không có trí tuệ cảm xúc, không thể xoa dịu cảm xúc con người hay xây dựng lòng tin; tính chất bất định (non-deterministic) khiến cùng 1 prompt có thể sinh kết quả khác nhau.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau đây về chất lượng phát biểu yêu cầu đúng hay sai?',
-            items: [
-              { text: 'Một yêu cầu phát biểu tốt cần đạt được các tiêu chí: cần thiết, rõ ràng, kiểm chứng được và khả thi.', correct: true },
-              { text: 'Yêu cầu "Giao diện phải thân thiện" là một yêu cầu chức năng phát biểu tốt, không chứa từ ngữ gây mơ hồ.', correct: false },
-              { text: '"Hệ thống phải chạy nhanh" là một yêu cầu được phát biểu tốt, rõ ràng, có thể nghiệm thu.', correct: false },
-              { text: 'Mỗi yêu cầu nghiệp vụ thường được cụ thể hóa bởi một hoặc nhiều yêu cầu người dùng.', correct: true }
-            ],
-            explanation: '"Giao diện thân thiện" và "Hệ thống chạy nhanh" là các phát biểu mơ hồ, không đo lường được và thuộc nhóm phi chức năng.'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Chi phí để sửa một lỗi yêu cầu tăng theo cấp số nhân khi nó được phát hiện càng muộn. Quy tắc ____(1)____ minh họa cho điều này, cụ thể ____(2)____."',
-            bank: [
-              '1:10:100',
-              '1 (phân tích) : 10 (phát triển) : 100 (triển khai)',
-              '5:10:15',
-              '5 (phân tích) : 10 (đặc tả) : 15 (tư liệu hóa)'
-            ],
-            slots: [
-              { label: 'Chỗ trống (1)', correct: '1:10:100' },
-              { label: 'Chỗ trống (2)', correct: '1 (phân tích) : 10 (phát triển) : 100 (triển khai)' }
-            ],
-            explanation: 'Quy tắc 1:10:100 minh họa mức tăng chi phí sửa lỗi qua 3 giai đoạn: Phân tích (1) -> Phát triển (10) -> Triển khai (100).'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả để ghép "Loại yêu cầu" với "Câu hỏi mà nó trả lời":',
-            bank: [
-              'Tại sao chúng ta xây dựng hệ thống này?',
-              'Người dùng cần làm gì với hệ thống?',
-              'Hệ thống sẽ xử lý tình huống này ra sao?',
-              'Hệ thống phải tốt đến mức nào?'
-            ],
-            slots: [
-              { label: 'Business Requirements (Yêu cầu nghiệp vụ):', correct: 'Tại sao chúng ta xây dựng hệ thống này?' },
-              { label: 'User Requirements (Yêu cầu người dùng):', correct: 'Người dùng cần làm gì với hệ thống?' }
-            ],
-            explanation: 'Business Requirements trả lời câu hỏi "Tại sao?" (mục tiêu tổ chức); User Requirements trả lời "Người dùng cần làm gì?".'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Prompt engineering là kỹ năng thiết kế câu lệnh đầu vào cho LLM để đạt được đầu ra mong muốn. Mô hình RICE bao gồm: R - Role, I - Instruction, C - ____(1)____, E - ____(2)____."',
-            bank: [
-              'Context',
-              'Examples',
-              'Exercise',
-              'Content'
-            ],
-            slots: [
-              { label: 'Chỗ trống (1) - C:', correct: 'Context' },
-              { label: 'Chỗ trống (2) - E:', correct: 'Examples' }
-            ],
-            explanation: 'Mô hình viết prompt RICE gồm 4 thành phần: Role (Vai trò), Instruction (Chỉ dẫn), Context (Bối cảnh) và Examples (Ví dụ).'
-          },
-          {
-            type: 'single',
-            prompt: 'Xét yêu cầu: "Hệ thống phải sử dụng cơ sở dữ liệu PostgreSQL". Hãy cho biết yêu cầu này thuộc loại nào?',
-            options: [
-              'Ràng buộc thiết kế (Design Constraint)',
-              'Yêu cầu nghiệp vụ (Business Requirement)',
-              'Yêu cầu về khả dụng (Usability Requirement)',
-              'Yêu cầu chức năng (Functional Requirement)'
-            ],
-            answer: 0,
-            explanation: 'Việc chỉ định bắt buộc dùng một công nghệ/hệ quản trị CSDL cụ thể là một Ràng buộc thiết kế (Design Constraint).'
-          },
-          {
-            type: 'single',
-            prompt: 'Phát biểu nào là SAI về vai trò của trí tuệ nhân tạo (AI) trong kỹ nghệ yêu cầu (RE)?',
-            options: [
-              'AI có thể phân tích sentiment từ phản hồi người dùng',
-              'AI có thể hỗ trợ phát hiện yêu cầu trùng lặp và mâu thuẫn',
-              'AI có thể thay thế hoàn toàn BA/RE trong mọi dự án lớn, kể cả các dự án cần độ bảo mật cao',
-              'AI có thể hỗ trợ sinh bản nháp SRS từ danh sách Use Case'
-            ],
-            answer: 2,
-            explanation: 'AI chỉ là công cụ trợ giúp (augmentation), không thể thay thế hoàn toàn BA/RE trong việc giao tiếp, đàm phán và ra quyết định nghiệp vụ.'
-          },
-          {
-            type: 'single',
-            prompt: 'Báo cáo CHAOS của Standish Group liên tục xếp yếu tố nào trong top nguyên nhân thất bại dự án?',
-            options: [
-              'Phần cứng không đáp ứng',
-              'Thiếu ngân sách',
-              'Yêu cầu không đầy đủ',
-              'Lỗi lập trình'
-            ],
-            answer: 2,
-            explanation: 'Theo báo cáo CHAOS, các nguyên nhân hàng đầu khiến dự án thất bại đều liên quan đến yêu cầu (yêu cầu không đầy đủ, thiếu sự tham gia của người dùng, thay đổi yêu cầu).'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả để ghép mô hình SDLC với cách tổ chức hoạt động RE trong mô hình đó:',
-            bank: [
-              'RE khám phá dần các yêu cầu qua sprint, user story lưu trong backlog.',
-              'RE tập trung ở pha Elaboration, dùng Use Case làm trung tâm.',
-              'RE toàn bộ upfront, tài liệu được ký duyệt trước khi code.',
-              'Continuous RE – kiểm chứng trong CI/CD pipeline.'
-            ],
-            slots: [
-              { label: 'Agile/Scrum:', correct: 'RE khám phá dần các yêu cầu qua sprint, user story lưu trong backlog.' },
-              { label: 'RUP (Rational Unified Process):', correct: 'RE tập trung ở pha Elaboration, dùng Use Case làm trung tâm.' }
-            ],
-            explanation: 'Agile khám phá yêu cầu tăng dần qua từng Sprint; RUP tập trung phân tích yêu cầu với Use Case tại pha Elaboration.'
-          },
-          {
-            type: 'single',
-            prompt: 'Mô hình FURPS+ nhóm các yêu cầu phi chức năng thành bao nhiêu loại chính (không tính dấu "+")?',
-            options: [
-              '5 loại',
-              '6 loại',
-              '7 loại',
-              '3 loại'
-            ],
-            answer: 0,
-            explanation: 'FURPS gồm 5 nhóm chính: Functionality, Usability, Reliability, Performance và Supportability (dấu "+" đại diện cho các ràng buộc mở rộng).'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Yêu cầu nghiệp vụ (Business Requirements) trả lời câu hỏi: \'____(1)____\' và thường được thể hiện trong tài liệu ____(2)____."',
-            bank: [
-              'Tại sao chúng ta xây dựng hệ thống này?',
-              'BRD (Business Requirements Document)',
-              'UC specification',
-              'Hệ thống này bao gồm những tính năng gì?'
-            ],
-            slots: [
-              { label: 'Chỗ trống (1)', correct: 'Tại sao chúng ta xây dựng hệ thống này?' },
-              { label: 'Chỗ trống (2)', correct: 'BRD (Business Requirements Document)' }
-            ],
-            explanation: 'Yêu cầu nghiệp vụ giải thích lý do/mục tiêu đầu tư dự án và được tài liệu hóa trong BRD.'
-          }
-        ]
-      },
+    const QUESTION_BANK = {
+      bai1: [
+        {
+          id: "b1_1",
+          type: "single",
+          question: "Mục tiêu cốt lõi của Kỹ nghệ Yêu cầu (Requirements Engineering - RE) là gì?",
+          options: [
+            "Viết mã nguồn tối ưu và kiểm thử hiệu năng hệ thống",
+            "Xác định, phân tích, đặc tả, thẩm định và quản lý các yêu cầu nhằm đảm bảo hệ thống đáp ứng đúng nhu cầu thực tế của các bên liên quan",
+            "Thiết kế giao diện người dùng (UI/UX) đẹp mắt trước khi lập trình",
+            "Lập kế hoạch tuyển dụng nhân sự và phân bổ ngân sách marketing"
+          ],
+          answer: 1,
+          explanation: "RE bao trùm toàn bộ vòng đời từ khơi gợi (Elicitation), phân tích (Analysis), đặc tả (Specification), thẩm định (Validation) đến quản lý thay đổi yêu cầu (Management) để đảm bảo xây dựng đúng hệ thống cần thiết."
+        },
+        {
+          id: "b1_2",
+          type: "single",
+          question: "Theo phân loại 3 mức độ của Karl Wiegers, phát biểu: 'Rút ngắn thời gian xếp thời khóa biểu toàn trường từ 2–3 ngày xuống dưới 2 giờ' thuộc loại yêu cầu nào?",
+          options: [
+            "Yêu cầu nghiệp vụ (Business Requirement - BR)",
+            "Yêu cầu người dùng (User Requirement - UR)",
+            "Yêu cầu chức năng (Functional Requirement - FR)",
+            "Yêu cầu phi chức năng (Non-Functional Requirement - NFR)"
+          ],
+          answer: 0,
+          explanation: "Đây là mục tiêu cấp cao mang lại giá trị đo lường được cho tổ chức/doanh nghiệp, nên thuộc nhóm Yêu cầu nghiệp vụ (BR)."
+        },
+        {
+          id: "b1_3",
+          type: "single",
+          question: "Phát biểu nào sau đây là Yêu cầu phi chức năng (Non-Functional Requirement - NFR)?",
+          options: [
+            "Sinh viên có thể đăng ký học phần trực tuyến theo kỳ học",
+            "Hệ thống phải chịu tải được 5.000 người dùng truy cập đồng thời trong giờ cao điểm đăng ký tín chỉ với thời gian phản hồi trung bình dưới 3 giây",
+            "Giảng viên nhập điểm quá trình và điểm thi kết thúc học phần",
+            "Phòng Đào tạo xuất danh sách sinh viên đủ điều kiện dự thi ra file Excel"
+          ],
+          answer: 1,
+          explanation: "NFR mô tả các thuộc tính chất lượng và ràng buộc vận hành của hệ thống như hiệu năng (performance), khả năng chịu tải (scalability), bảo mật, độ tin cậy."
+        },
+        {
+          id: "b1_4",
+          type: "single",
+          question: "Trong chuẩn viết User Story 'As a [role], I want [goal], so that [benefit]', thành phần 'so that [benefit]' có vai trò gì?",
+          options: [
+            "Mô tả chi tiết thuật toán xử lý ở backend",
+            "Nêu rõ giá trị nghiệp vụ hoặc lý do thực sự đằng sau mong muốn của người dùng",
+            "Xác định công nghệ cơ sở dữ liệu sẽ sử dụng",
+            "Liệt kê các trường hợp kiểm thử ngoại lệ"
+          ],
+          answer: 1,
+          explanation: "Phần 'so that [benefit]' giúp đội phát triển hiểu rõ mục đích và giá trị mang lại cho người dùng, tránh việc làm máy móc theo giải pháp kỹ thuật."
+        },
+        {
+          id: "b1_5",
+          type: "multi",
+          question: "Chữ viết tắt INVEST trong đánh giá chất lượng User Story bao gồm những tiêu chí nào sau đây? (Chọn nhiều đáp án)",
+          options: [
+            "Independent (Độc lập)",
+            "Negotiable (Có thể thương lượng)",
+            "Valuable (Có giá trị)",
+            "Executable (Có thể biên dịch ngay)",
+            "Testable (Có thể kiểm thử)"
+          ],
+          answer: [0, 1, 2, 4],
+          explanation: "INVEST gồm: Independent (Độc lập), Negotiable (Thương lượng được), Valuable (Có giá trị), Estimable (Ước lượng được), Small (Nhỏ gọn), Testable (Kiểm thử được)."
+        },
+        {
+          id: "b1_6",
+          type: "single",
+          question: "Tiêu chí chấp nhận (Acceptance Criteria - AC) thường được viết theo cú pháp Gherkin nào?",
+          options: [
+            "IF - THEN - ELSE",
+            "GIVEN - WHEN - THEN",
+            "SELECT - FROM - WHERE",
+            "INPUT - PROCESS - OUTPUT"
+          ],
+          answer: 1,
+          explanation: "Cú pháp Given (Bối cảnh/Điều kiện đầu) - When (Hành động kích hoạt) - Then (Kết quả mong đợi) giúp biến User Story thành các kịch bản kiểm thử rõ ràng."
+        },
+        {
+          id: "b1_7",
+          type: "single",
+          question: "Stakeholder (Bên liên quan) trong một dự án phần mềm là ai?",
+          options: [
+            "Chỉ những người trực tiếp sử dụng phần mềm hàng ngày",
+            "Chỉ khách hàng bỏ tiền tài trợ cho dự án",
+            "Bất kỳ cá nhân, nhóm hoặc tổ chức nào bị ảnh hưởng bởi hệ thống hoặc có khả năng tác động đến sự thành bại của dự án",
+            "Chỉ đội ngũ lập trình viên và kiểm thử viên"
+          ],
+          answer: 2,
+          explanation: "Stakeholder bao gồm cả người dùng cuối, nhà tài trợ, bộ phận vận hành IT, cơ quan quản lý pháp lý và những người chịu tác động gián tiếp."
+        },
+        {
+          id: "b1_8",
+          type: "single",
+          question: "Đâu là nguyên nhân hàng đầu dẫn đến thất bại của nhiều dự án phần mềm liên quan đến yêu cầu?",
+          options: [
+            "Sử dụng ngôn ngữ lập trình quá cũ",
+            "Yêu cầu không đầy đủ, mơ hồ, thiếu sự tham gia của người dùng và thay đổi yêu cầu không được kiểm soát",
+            "Máy chủ có dung lượng ổ cứng quá lớn",
+            "Viết tài liệu hướng dẫn sử dụng quá ngắn"
+          ],
+          answer: 1,
+          explanation: "Theo các báo cáo ngành (như Standish Group CHAOS), thiếu đầu vào từ người dùng, yêu cầu mơ hồ và thay đổi phạm vi thiếu kiểm soát là nhóm nguyên nhân hàng đầu gây thất bại."
+        },
+        {
+          id: "b1_9",
+          type: "single",
+          question: "Sự khác biệt cơ bản giữa 'Validation' (Thẩm định yêu cầu) và 'Verification' (Xác minh yêu cầu) là gì?",
+          options: [
+            "Validation là 'Xây dựng đúng sản phẩm khách hàng cần' (Right product); Verification là 'Xây dựng sản phẩm đúng theo đặc tả' (Product right)",
+            "Validation chỉ làm sau khi bàn giao; Verification chỉ làm trước khi ký hợp đồng",
+            "Validation do lập trình viên tự làm; Verification do khách hàng làm",
+            "Hai khái niệm này hoàn toàn đồng nghĩa"
+          ],
+          answer: 0,
+          explanation: "Validation kiểm tra xem yêu cầu có phản ánh đúng nhu cầu thực tế của khách hàng không, còn Verification kiểm tra tính nhất quán, đầy đủ và tuân thủ chuẩn của tài liệu/sản phẩm."
+        },
+        {
+          id: "b1_10",
+          type: "single",
+          question: "Trong đặc tả hệ thống tích hợp AI (ví dụ hệ thống gợi ý hoặc chatbot), thách thức đặc thù lớn nhất so với phần mềm truyền thống là gì?",
+          options: [
+            "Không thể thiết kế giao diện web cho hệ thống AI",
+            "Tính chất xác suất (non-deterministic), phụ thuộc dữ liệu huấn luyện, hiện tượng ảo giác (hallucination) và khó đặt ngưỡng đúng/sai tuyệt đối",
+            "Hệ thống AI không cần yêu cầu phi chức năng",
+            "Người dùng không bao giờ tương tác với hệ thống AI"
+          ],
+          answer: 1,
+          explanation: "Hệ thống AI hoạt động dựa trên xác suất và dữ liệu, do đó BA phải đặc tả thêm các chỉ số đánh giá mô hình (Precision, Recall, độ trễ suy luận), cơ chế fallback và kiểm soát rủi ro."
+        },
+        {
+          id: "b1_11",
+          type: "tf",
+          question: "Xác định tính Đúng/Sai của các nhận định sau về Yêu cầu hệ thống:",
+          statements: [
+            { text: "Mọi Yêu cầu người dùng (User Requirement) đều có thể phân rã thành nhiều Yêu cầu chức năng và Yêu cầu phi chức năng.", correct: true },
+            { text: "Yêu cầu nghiệp vụ (Business Requirement) tập trung mô tả chi tiết các nút bấm và màu sắc trên màn hình.", correct: false },
+            { text: "Một yêu cầu tốt cần đảm bảo tính đơn nghĩa (Unambiguous), tức là mọi người đọc đều hiểu theo một nghĩa duy nhất.", correct: true },
+            { text: "Sau khi ký duyệt tài liệu SRS ở giai đoạn đầu, tuyệt đối không bao giờ được phép thay đổi yêu cầu.", correct: false }
+          ],
+          explanation: "BR ở cấp chiến lược tổ chức chứ không mô tả UI; yêu cầu phải đơn nghĩa; thay đổi yêu cầu là tất yếu và cần được quản lý qua quy trình kiểm soát thay đổi (Change Control)."
+        },
+        {
+          id: "b1_12",
+          type: "single",
+          question: "Chi phí sửa một lỗi phát sinh từ giai đoạn xác định yêu cầu nếu để lọt đến giai đoạn vận hành bảo trì thường như thế nào?",
+          options: [
+            "Thấp hơn so với sửa ngay ở giai đoạn phân tích",
+            "Tương đương nhau ở mọi giai đoạn",
+            "Cao hơn gấp nhiều lần (có thể gấp 50–100 lần) so với phát hiện sớm ở giai đoạn yêu cầu",
+            "Không tốn chi phí vì có thể vá tự động"
+          ],
+          answer: 2,
+          explanation: "Lỗi yêu cầu lan truyền sang thiết kế, mã nguồn, kiểm thử và dữ liệu vận hành nên chi phí khắc phục tăng theo cấp số nhân qua từng giai đoạn."
+        },
+        {
+          id: "b1_13",
+          type: "single",
+          question: "Khi sử dụng LLM (như ChatGPT/Gemini) để hỗ trợ viết User Story và Acceptance Criteria, kỹ thuật Prompt nào mang lại kết quả chất lượng cao nhất?",
+          options: [
+            "Chỉ gõ một câu ngắn gọn: 'Viết user story cho web trường đại học'",
+            "Gán vai trò (Role), cung cấp bối cảnh dự án, ràng buộc nghiệp vụ, yêu cầu tuân thủ chuẩn INVEST và xuất kèm kịch bản Given-When-Then",
+            "Yêu cầu AI tự bịa ra toàn bộ quy định đào tạo mà không cần kiểm chứng",
+            "Không cung cấp bất kỳ thông tin gì về đối tượng người dùng"
+          ],
+          answer: 1,
+          explanation: "Structured Prompting (gán vai trò BA, nêu ngữ cảnh, quy tắc nghiệp vụ và định dạng đầu ra chuẩn) giúp LLM sinh đặc tả sát thực tế và dễ kiểm thử."
+        },
+        {
+          id: "b1_14",
+          type: "single",
+          question: "Ràng buộc dự án (Project Constraint) khác với Yêu cầu chức năng ở điểm nào?",
+          options: [
+            "Ràng buộc giới hạn các lựa chọn thiết kế hoặc triển khai (như ngân sách 2 tỷ, thời gian 12 tháng, tuân thủ luật pháp), không phải hành vi cụ thể của phần mềm",
+            "Ràng buộc chỉ áp dụng cho đội kiểm thử",
+            "Ràng buộc có thể tự ý bỏ qua nếu lập trình viên thấy khó",
+            "Ràng buộc là các tính năng phụ không quan trọng"
+          ],
+          answer: 0,
+          explanation: "Ràng buộc là các giới hạn cố định về nguồn lực, thời gian, công nghệ bắt buộc hoặc quy định pháp lý mà giải pháp phải tuân thủ."
+        },
+        {
+          id: "b1_15",
+          type: "single",
+          question: "Phát biểu nào sau đây vi phạm tính 'Kiểm thử được' (Testable) của một yêu cầu?",
+          options: [
+            "Hệ thống phải mã hóa mật khẩu người dùng bằng thuật toán bcrypt hoặc Argon2",
+            "Giao diện hệ thống phải thân thiện, hiện đại và dễ sử dụng với mọi sinh viên",
+            "Thời gian tải trang danh sách lớp học phần không vượt quá 2 giây với 1.000 người dùng đồng thời",
+            "Hệ thống tự động khóa tài khoản trong 15 phút nếu nhập sai mật khẩu 5 lần liên tiếp"
+          ],
+          answer: 1,
+          explanation: "Các từ cảm tính như 'thân thiện', 'hiện đại', 'dễ sử dụng' không có tiêu chí đo lường khách quan nên không thể kiểm thử rõ ràng."
+        },
+        {
+          id: "b1_16",
+          type: "match",
+          question: "Ghép mỗi phát biểu yêu cầu với đúng cấp độ phân loại tương ứng:",
+          items: [
+            "Giảm tỷ lệ sai sót khi tổng hợp điểm cuối kỳ xuống 0% và tiết kiệm 30% chi phí in ấn",
+            "Là Giảng viên, tôi muốn nhập điểm trực tuyến theo từng lớp học phần để nộp bảng điểm đúng hạn",
+            "Hệ thống phải kiểm tra giá trị điểm nhập vào nằm trong khoảng từ 0.0 đến 10.0 (làm tròn 1 chữ số thập phân)",
+            "Hệ thống phải đảm bảo tính sẵn sàng (Availability) đạt 99.9% trong suốt tuần lễ thi cuối kỳ"
+          ],
+          targets: [
+            { label: "1. Business Requirement (Yêu cầu nghiệp vụ)", answer: "Giảm tỷ lệ sai sót khi tổng hợp điểm cuối kỳ xuống 0% và tiết kiệm 30% chi phí in ấn" },
+            { label: "2. User Requirement (Yêu cầu người dùng)", answer: "Là Giảng viên, tôi muốn nhập điểm trực tuyến theo từng lớp học phần để nộp bảng điểm đúng hạn" },
+            { label: "3. Functional Requirement (Yêu cầu chức năng)", answer: "Hệ thống phải kiểm tra giá trị điểm nhập vào nằm trong khoảng từ 0.0 đến 10.0 (làm tròn 1 chữ số thập phân)" },
+            { label: "4. Non-Functional Requirement (Yêu cầu phi chức năng)", answer: "Hệ thống phải đảm bảo tính sẵn sàng (Availability) đạt 99.9% trong suốt tuần lễ thi cuối kỳ" }
+          ],
+          explanation: "BR gắn với lợi ích tổ chức; UR mô tả mục tiêu tác nghiệp của vai trò người dùng; FR quy định hành vi/logic xử lý cụ thể; NFR quy định chất lượng vận hành hệ thống."
+        },
+        {
+          id: "b1_17",
+          type: "single",
+          question: "Vai trò chính của chuyên viên Phân tích nghiệp vụ (Business Analyst - BA) là gì?",
+          options: [
+            "Quản lý tiến độ giải ngân tài chính của công ty",
+            "Cầu nối giao tiếp giữa các bên liên quan (Stakeholders) và đội ngũ kỹ thuật, chuyển hóa nhu cầu nghiệp vụ thành đặc tả yêu cầu rõ ràng",
+            "Cài đặt phần cứng mạng và bảo trì máy chủ",
+            "Thay thế hoàn toàn vai trò của Product Owner và Project Manager"
+          ],
+          answer: 1,
+          explanation: "BA đóng vai trò cầu nối trung tâm, đảm bảo tiếng nói nghiệp vụ được dịch chính xác thành giải pháp kỹ thuật khả thi."
+        },
+        {
+          id: "b1_18",
+          type: "single",
+          question: "Quy tắc nghiệp vụ (Business Rule) là gì?",
+          options: [
+            "Một chính sách, quy định hoặc điều kiện của tổ chức nhằm kiểm soát hoặc định hướng hành vi nghiệp vụ (ví dụ: sinh viên nợ học phí quá hạn sẽ bị khóa quyền đăng ký môn)",
+            "Một thư viện lập trình dùng để kết nối cơ sở dữ liệu",
+            "Một biểu đồ phân cấp chức năng của hệ thống",
+            "Một bản hợp đồng lao động với nhân viên IT"
+          ],
+          answer: 0,
+          explanation: "Business Rules tồn tại độc lập với phần mềm (từ luật pháp, quy chế đào tạo, chính sách nội bộ) và là nguồn gốc sinh ra các yêu cầu chức năng để thực thi quy tắc đó."
+        },
+        {
+          id: "b1_19",
+          type: "multi",
+          question: "Những hoạt động nào thuộc nhóm 'Phát triển yêu cầu' (Requirements Development)? (Chọn nhiều đáp án)",
+          options: [
+            "Khơi gợi yêu cầu (Elicitation)",
+            "Phân tích yêu cầu (Analysis)",
+            "Đặc tả yêu cầu (Specification)",
+            "Thẩm định yêu cầu (Validation)",
+            "Quản lý cấu hình mã nguồn (Code Branching)"
+          ],
+          answer: [0, 1, 2, 3],
+          explanation: "Theo Karl Wiegers, Kỹ nghệ yêu cầu chia thành 2 nhánh lớn: Requirements Development (Elicitation, Analysis, Specification, Validation) và Requirements Management."
+        },
+        {
+          id: "b1_20",
+          type: "single",
+          question: "Hiện tượng 'Scope Creep' (Phình to phạm vi dự án) xảy ra khi nào?",
+          options: [
+            "Khi đội dự án hoàn thành công việc sớm hơn dự kiến",
+            "Khi các yêu cầu mới liên tục được thêm vào mà không đánh giá tác động đến thời gian, chi phí, nguồn lực và không qua phê duyệt chính thức",
+            "Khi khách hàng cắt giảm bớt các tính năng không cần thiết",
+            "Khi hệ thống chạy nhanh hơn mức cam kết"
+          ],
+          answer: 1,
+          explanation: "Scope Creep làm dự án trễ hạn, vượt ngân sách và suy giảm chất lượng do tiếp nhận thay đổi tùy tiện."
+        },
+        {
+          id: "b1_21",
+          type: "single",
+          question: "Tài liệu SRS (Software Requirements Specification) có mục đích chính là gì?",
+          options: [
+            "Mô tả chi tiết cấu trúc bảng vật lý trong cơ sở dữ liệu và mã nguồn từng hàm",
+            "Ghi nhận đầy đủ, nhất quán các yêu cầu chức năng, phi chức năng và giao diện bên ngoài của hệ thống làm cơ sở thống nhất giữa khách hàng và đội phát triển",
+            "Báo cáo doanh thu bán hàng hàng quý",
+            "Thay thế hoàn toàn các buổi trao đổi trực tiếp với người dùng"
+          ],
+          answer: 1,
+          explanation: "SRS là tài liệu chuẩn hóa mô tả hệ thống cần làm gì (What) và các ràng buộc chất lượng đi kèm, làm căn cứ cho thiết kế, phát triển và nghiệm thu."
+        },
+        {
+          id: "b1_22",
+          type: "single",
+          question: "Khi phỏng vấn người dùng, họ thường nói 'Tôi cần một nút xuất báo cáo Excel'. BA nên làm gì tiếp theo?",
+          options: [
+            "Ghi ngay vào tài liệu: 'Làm nút xuất Excel' và kết thúc buổi phỏng vấn",
+            "Đặt câu hỏi đào sâu ('Tại sao anh/chị cần file Excel đó? Dữ liệu đó dùng để quyết định việc gì?') để tìm ra nhu cầu cốt lõi thực sự",
+            "Từ chối thẳng vì làm báo cáo mất thời gian",
+            "Tự ý thiết kế 20 mẫu biểu đồ khác nhau mà không hỏi lại"
+          ],
+          answer: 1,
+          explanation: "Người dùng thường đề xuất giải pháp thay vì nêu vấn đề. BA cần khai thác mục đích đằng sau để có thể đề xuất giải pháp tối ưu hơn (ví dụ dashboard trực tiếp)."
+        },
+        {
+          id: "b1_23",
+          type: "single",
+          question: "Thuộc tính chất lượng nào của NFR đề cập đến khả năng hệ thống tự phục hồi hoặc tiếp tục hoạt động bình thường khi một thành phần gặp sự cố?",
+          options: [
+            "Usability (Tính khả dụng)",
+            "Reliability / Fault Tolerance (Độ tin cậy / Khả năng chịu lỗi)",
+            "Portability (Tính khả chuyển)",
+            "Maintainability (Tính bảo trì)"
+          ],
+          answer: 1,
+          explanation: "Reliability và Fault Tolerance đảm bảo hệ thống duy trì dịch vụ ổn định và hạn chế gián đoạn khi phát sinh lỗi phần cứng hoặc mạng."
+        },
+        {
+          id: "b1_24",
+          type: "tf",
+          question: "Đánh giá Đúng/Sai các phát biểu về phân tích Stakeholder:",
+          statements: [
+            { text: "Tất cả các Stakeholder đều có mức độ quyền lực và mức độ quan tâm như nhau nên cần áp dụng chung một cách giao tiếp.", correct: false },
+            { text: "Ma trận Quyền lực - Quan tâm (Power/Interest Grid) giúp BA xác định chiến lược tương tác phù hợp với từng nhóm Stakeholder.", correct: true },
+            { text: "Người dùng cuối (End Users) thường nắm rõ quy trình tác nghiệp hàng ngày và các điểm bất cập thực tế nhất.", correct: true },
+            { text: "Bộ phận vận hành hệ thống (IT Operations) không phải là Stakeholder của dự án phần mềm.", correct: false }
+          ],
+          explanation: "Mỗi nhóm Stakeholder có quyền lực và mối quan tâm khác nhau; Ma trận Power/Interest giúp phân loại cách quản lý; IT Operations là Stakeholder quan trọng về NFR và triển khai."
+        },
+        {
+          id: "b1_25",
+          type: "single",
+          question: "Trong tiêu chí INVEST, chữ 'E' (Estimable) có ý nghĩa gì?",
+          options: [
+            "User Story phải đủ rõ ràng và chi tiết ở mức cần thiết để đội phát triển có thể ước lượng được nỗ lực/thời gian thực hiện",
+            "User Story phải được viết bằng tiếng Anh",
+            "User Story phải bao gồm toàn bộ hệ thống trong một thẻ duy nhất",
+            "User Story phải được khách hàng tự lập trình"
+          ],
+          answer: 0,
+          explanation: "Nếu User Story quá mơ hồ hoặc quá lớn khiến đội kỹ thuật không thể ước lượng độ phức tạp, cần phải làm rõ hoặc chia nhỏ thêm."
+        }
+      ],
 
-      bai2: {
-        title: 'BÀI 2: THU THẬP & PHÂN TÍCH YÊU CẦU (NEEDS)',
-        duration: 25 * 60,
-        questions: [
-          {
-            type: 'single',
-            prompt: 'Tầng cao nhất và trừu tượng nhất của tháp yêu cầu là: ______?',
-            options: [
-              'FEAT – Tính năng sản phẩm',
-              'NEED – Yêu cầu nghiệp vụ',
-              'Design / Code / Test',
-              'UC & SUPL – Ca sử dụng & Yêu cầu bổ sung'
-            ],
-            answer: 1,
-            explanation: 'NEED (Nhu cầu/Yêu cầu nghiệp vụ) nằm ở đỉnh của Tháp yêu cầu, mang tính khái quát và định hướng cao nhất.'
-          },
-          {
-            type: 'single',
-            prompt: 'Forward traceability (truy vết yêu cầu xuôi) đảm bảo điều gì?',
-            options: [
-              'Mọi developer đều hiểu yêu cầu.',
-              'Không yêu cầu nào bị bỏ sót trong quá trình phân rã.',
-              'Không có dòng code nào lặp, hoặc thừa.',
-              'Mọi stakeholder đều đồng ý với yêu cầu.'
-            ],
-            answer: 1,
-            explanation: 'Truy vết xuôi (từ NEED -> FEAT -> UC/SUPL -> Code/Test) đảm bảo mọi nhu cầu nghiệp vụ đều được hiện thực hóa đầy đủ, không bị bỏ sót.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau đúng hay sai về Tháp yêu cầu?',
-            items: [
-              { text: 'Backward traceability giúp ngăn chặn gold plating – tự thêm tính năng không được yêu cầu vào hệ thống.', correct: true },
-              { text: 'Traceability cho phép truy vết yêu cầu hai chiều: forward và backward.', correct: true },
-              { text: 'Tầng NEED trả lời câu hỏi “Tại sao chúng ta cần hệ thống này?”', correct: true },
-              { text: 'Tầng FEAT mô tả cách thức / giải pháp hệ thống thực hiện tính năng.', correct: false }
-            ],
-            explanation: 'Tầng FEAT mô tả hệ thống cần cung cấp những tính năng/khả năng gì (What), còn cách thức/giải pháp chi tiết nằm ở tầng dưới (UC/Design).'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau về cấu trúc Tháp yêu cầu đúng hay sai?',
-            items: [
-              { text: 'Trong tháp yêu cầu, tầng NEED gồm các "Nhu cầu / yêu cầu nghiệp vụ" nhằm trả lời câu hỏi "Tại sao chúng ta cần hệ thống này? Vấn đề gì đang được giải quyết?"', correct: true },
-              { text: 'Trong tháp yêu cầu, tầng FEAT – các nhóm chức năng chính mà hệ thống cần cung cấp và là tầng CAO NHẤT trong Tháp yêu cầu.', correct: false },
-              { text: 'Một FEAT có thể sinh ra nhiều NEED. Ngược lại, một NEED thường chỉ phục vụ cho một hoặc một vài FEAT.', correct: false },
-              { text: 'Trong tháp yêu cầu, tầng FEAT trả lời câu hỏi: "Hệ thống cần có những khả năng gì để giải quyết vấn đề đã nêu ở tầng trên trong Tháp yêu cầu?"', correct: true }
-            ],
-            explanation: 'NEED mới là tầng cao nhất; từ một NEED sẽ phân rã ra nhiều FEAT (chứ không phải 1 FEAT sinh ra nhiều NEED).'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả ghép nối các loại phụ thuộc (Dependency) giữa hai yêu cầu A và B:',
-            bank: [
-              'A không thể hoạt động nếu B chưa hoàn thành',
-              'A có thể chạy không cần B, nhưng trải nghiệm kém hơn',
-              'A và B dùng chung dữ liệu, nếu thay đổi schema sẽ ảnh hưởng đến cả hai',
-              'A và B có thể hoạt động song song nếu sử dụng kiến trúc microservices'
-            ],
-            slots: [
-              { label: 'Soft Dependency (Phụ thuộc mềm):', correct: 'A có thể chạy không cần B, nhưng trải nghiệm kém hơn' },
-              { label: 'Hard Dependency (Phụ thuộc cứng):', correct: 'A không thể hoạt động nếu B chưa hoàn thành' },
-              { label: 'Data Dependency (Phụ thuộc dữ liệu):', correct: 'A và B dùng chung dữ liệu, nếu thay đổi schema sẽ ảnh hưởng đến cả hai' }
-            ],
-            explanation: 'Hard Dependency là điều kiện tiên quyết bắt buộc; Soft Dependency chỉ làm giảm trải nghiệm nếu thiếu; Data Dependency là sự ràng buộc qua dữ liệu dùng chung.'
-          },
-          {
-            type: 'single',
-            prompt: 'Kỹ thuật "Hỏi ngược" (Asking Why / Reverse Questioning) được dùng để làm gì?',
-            options: [
-              'Phân biệt Problem (vấn đề) với Solution (giải pháp).',
-              'Đánh giá năng lực của developer và của customer.',
-              'Xác nhận ngân sách dự án.',
-              'Kiểm tra tính đúng đắn của giải pháp.'
-            ],
-            answer: 0,
-            explanation: 'Khách hàng thường đưa ra giải pháp thay vì vấn đề ("Tôi muốn nút xuất Excel"). Hỏi ngược ("Anh xuất Excel để làm gì?") giúp tìm ra vấn đề thực sự.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Đọc đoạn văn sau và cho biết các phát biểu đúng hay sai:\nNgữ cảnh: "Một nhóm phát triển ứng dụng đặt đồ ăn sử dụng NLP để phân tích 10.000 đánh giá trên Google Play Store. Họ phát hiện ra rằng, ngoài các phàn nàn về “app chạy chậm” (đã biết), còn có một cụm ý kiến lớn về việc “không biết shipper đang ở đâu” và “ước gì có bản đồ theo dõi đơn hàng như Grab”. Tính năng theo dõi đơn hàng theo thời gian thực – vốn không nằm trong kế hoạch ban đầu, nhưng sau đó đã được thêm vào backlog và trở thành một trong những tính năng được yêu thích nhất của phiên bản tiếp theo."',
-            items: [
-              { text: '"Thời gian xử lý và trả về kết quả khi người dùng \'Thanh toán\' không vượt quá 1.5 giây trong điều kiện vận hành thường." – là một NEED được khám phá thủ công từ phỏng vấn, không phải từ việc phân tích dữ liệu.', correct: false },
-              { text: '"Theo dõi đơn hàng theo thời gian thực" - là một NEED được khám phá từ dữ liệu, không phải từ phỏng vấn.', correct: true }
-            ],
-            explanation: 'Nhu cầu theo dõi đơn hàng theo thời gian thực được phát hiện từ việc phân tích dữ liệu 10.000 đánh giá bằng NLP, không phải từ phỏng vấn truyền thống.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau về mục đích của từng mẫu Prompt đúng hay sai?',
-            items: [
-              { text: '“Chúng tôi đang xây dựng hệ thống quản lý đào tạo cho một trường đại học 10.000 sinh viên. Hãy đề xuất 15 nhu cầu (NEED) mà hệ thống này cần giải quyết, phân loại theo stakeholder: sinh viên, giảng viên, phòng đào tạo, ban giám hiệu.” – Là một prompt yêu cầu LLM đóng vai một stakeholder cụ thể và liệt kê mong đợi của họ.', correct: false },
-              { text: '“Hãy đóng vai một sinh viên năm nhất chưa quen với quy trình đăng ký tín chỉ. Liệt kê 10 điều bạn mong đợi ở một hệ thống đăng ký môn học lý tưởng.” – Là một prompt yêu cầu LLM phân loại các NEED và loại bỏ những yêu cầu không cần thiết.', correct: false },
-              { text: '“Tôi sắp phỏng vấn Trưởng phòng Đào tạo về nhu cầu xây dựng hệ thống quản lý đào tạo. Hãy đề xuất 10 câu hỏi phỏng vấn bán cấu trúc, tập trung vào các điểm đau trong quy trình hiện tại.” – Là một prompt yêu cầu LLM sinh bộ câu hỏi gợi ý trước khi bạn phỏng vấn một stakeholder.', correct: true },
-              { text: '“Đây là danh sách NEED cho hệ thống TMS. Hãy phân tích và cho biết: (a) nhóm stakeholder nào bị bỏ sót? (b) loại yêu cầu nào (FURPS+) chưa được đề cập? (c) có tình huống ngoại lệ nào chưa được xét đến không?” – Là một prompt yêu cầu LLM phát hiện các yêu cầu bị bỏ sót (gap analysis) từ danh sách NEED sơ bộ bạn đã cung cấp.', correct: true }
-            ],
-            explanation: 'Hai phát biểu đầu bị tráo đổi mô tả: Prompt 1 là liệt kê/phân loại NEED tổng thể, còn Prompt 2 mới là đóng vai (Persona) sinh viên năm nhất.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau về sử dụng LLM trong phân tích yêu cầu đúng hay sai?',
-            items: [
-              { text: 'LLM có xu hướng đưa ra câu trả lời “an toàn” và “hợp lý” – nó hiếm khi thách thức các giả định của bạn. Do đó, khi thu thập, phân tích yêu cầu đừng chỉ hỏi “Tôi có bỏ sót gì không?” – hãy yêu cầu LLM đóng vai trò phản biện: “Hãy đóng vai một stakeholder khó tính và chỉ trích danh sách NEED này.”', correct: true },
-              { text: 'LLM ngày nay có đầy đủ các kiến thức miền cụ thể, nó thông minh đến mức bạn không cần phải cung cấp kiến thức miền cho nó, LLM vẫn có thể suy luận ra kiến thức miền cụ thể chính xác nhất mà bạn không cần kiểm chứng, hay xác thực.', correct: false },
-              { text: 'LLM biết về “hệ thống quản lý đào tạo nói chung”, nhưng không biết quy chế đào tạo tín chỉ cụ thể của một Trường Đại học. Những NEED liên quan đến quy định đặc thù phải đến từ stakeholder thật.', correct: true },
-              { text: 'LLM không bao giờ “bịa” ra các yêu cầu trong ngữ cảnh của bạn. Do đó, bạn yên tâm không cần phải kiểm chứng các đề xuất từ LLM với stakeholder thật.', correct: false }
-            ],
-            explanation: 'LLM thiếu kiến thức miền đặc thù của từng tổ chức và có thể bịa thông tin (hallucination), nên luôn phải xác thực lại với stakeholder thật.'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Sentiment Analysis trong elicitation giúp xác định ____(1)____ của người dùng từ dữ liệu phi cấu trúc. Hạn chế khi dùng với tiếng Việt là ____(2)____ do hầu hết các công cụ được huấn luyện trên tiếng Anh; các sắc thái như mỉa mai dễ bị phân loại sai."',
-            bank: [
-              'điểm đau (pain points)',
-              'độ chính xác thấp hơn',
-              'thời gian chậm',
-              'sắc thái'
-            ],
-            slots: [
-              { label: 'Chỗ trống (1)', correct: 'điểm đau (pain points)' },
-              { label: 'Chỗ trống (2)', correct: 'độ chính xác thấp hơn' }
-            ],
-            explanation: 'Sentiment Analysis giúp phát hiện các điểm đau (pain points) từ phản hồi tiêu cực, nhưng với tiếng Việt độ chính xác thường thấp hơn do hạn chế dữ liệu huấn luyện và sắc thái mỉa mai.'
-          },
-          {
-            type: 'single',
-            prompt: 'Trong một buổi phỏng vấn stakeholder, tỉ lệ thời gian lý tưởng stakeholder nên nói là: ______?',
-            options: [
-              '90–95%',
-              '30–40%',
-              '70–80%',
-              '50–60%'
-            ],
-            answer: 2,
-            explanation: 'Nguyên tắc vàng khi phỏng vấn thu thập yêu cầu: BA nói 20–30% (đặt câu hỏi gợi mở), Stakeholder nói 70–80%.'
-          },
-          {
-            type: 'single',
-            prompt: 'Với kỹ thuật Brainstorming, hai pha chính trong phiên làm việc cần tiến hành là gì?',
-            options: [
-              'Phân tích và Tổng hợp',
-              'Đề xuất và Phê duyệt',
-              'Phân kỳ (Divergent) và Hội tụ (Convergent)',
-              'Thu thập và Đặc tả'
-            ],
-            answer: 2,
-            explanation: 'Brainstorming gồm 2 pha: Phân kỳ (tạo ra tối đa ý tưởng, chưa phán xét) và Hội tụ (gom nhóm, lọc và chọn ý tưởng khả thi).'
-          },
-          {
-            type: 'single',
-            prompt: 'Trong MoSCoW, chữ “M” viết tắt của từ nào?',
-            options: [
-              'Mandatory – Bắt buộc',
-              'Must have – Bắt buộc phải có',
-              'Most important – Quan trọng nhất',
-              'Maybe – Có thể làm'
-            ],
-            answer: 1,
-            explanation: 'MoSCoW là viết tắt của: Must have, Should have, Could have, Won\'t have.'
-          },
-          {
-            type: 'single',
-            prompt: 'Design Thinking (lấy con người làm trung tâm) thường bắt đầu bằng câu hỏi nào?',
-            options: [
-              '"Ngân sách dự án mà khách hàng cần chi trả là bao nhiêu?"',
-              '"Công nghệ nào là tốt nhất với người dùng?"',
-              '"Chúng ta nên xây dựng cái gì?"',
-              '"Người dùng của chúng ta là ai và họ đang gặp vấn đề gì?"'
-            ],
-            answer: 3,
-            explanation: 'Bước đầu tiên của Design Thinking là Thấu cảm (Empathize) — tìm hiểu người dùng là ai và nỗi đau thực sự của họ là gì.'
-          },
-          {
-            type: 'multi',
-            prompt: 'Một buổi phỏng vấn 45 phút có thể mất 2–3 giờ để BA chép lại đầy đủ. Sau khi có bản transcript, LLM có thể giúp BA làm gì? (Chọn 3 đáp án đúng)',
-            options: [
-              'Trích xuất NEED: "Từ bản ghi này, hãy trích xuất tất cả các NEED được đề cập. Với mỗi NEED, trích dẫn nguyên văn ý của stakeholder (kèm timestamp nếu có)."',
-              'KHÔNG THỂ phát hiện mâu thuẫn: "Đây là bản ghi của 3 buổi phỏng vấn với 3 stakeholder khác nhau. Hãy xác định những điểm mà các stakeholder có ý kiến trái ngược nhau." => Là câu hỏi mà AI thường cho ra kết quả không chính xác.',
-              'Tóm tắt: "Đây là bản ghi phỏng vấn 45 phút với Trưởng phòng Đào tạo. Hãy tóm tắt lại thành 5–7 điểm chính liên quan đến yêu cầu hệ thống."',
-              'Soạn câu hỏi follow-up: "Từ bản ghi này, hãy đề xuất 5 câu hỏi follow-up mà tôi nên hỏi trong buổi phỏng vấn tiếp theo để làm rõ những điểm còn mơ hồ."'
-            ],
-            answer: [0, 2, 3],
-            explanation: 'LLM làm rất tốt cả 4 việc: tóm tắt, trích xuất NEED có trích dẫn, soạn câu hỏi follow-up và đối chiếu phát hiện mâu thuẫn giữa các bản ghi.'
-          },
-          {
-            type: 'single',
-            prompt: 'Tháp yêu cầu (Requirements Pyramid) gồm mấy tầng yêu cầu?',
-            options: [
-              '6 tầng',
-              '3 tầng',
-              '4 tầng',
-              '5 tầng'
-            ],
-            answer: 1,
-            explanation: 'Tháp yêu cầu gồm 3 tầng yêu cầu chính: NEED (Nghiệp vụ) -> FEAT (Tính năng) -> UC & SUPL (Ca sử dụng & Yêu cầu bổ sung).'
-          },
-          {
-            type: 'single',
-            prompt: 'Tầng nào trong tháp yêu cầu trả lời câu hỏi "Tại sao chúng ta cần hệ thống này?"',
-            options: [
-              'FEAT – Tính năng sản phẩm.',
-              'NEED – Nhu cầu / Yêu cầu nghiệp vụ.',
-              'Design & Code – Thiết kế và Lập trình.',
-              'UC & SUPL – Ca sử dụng & Yêu cầu bổ sung.'
-            ],
-            answer: 1,
-            explanation: 'Tầng NEED tập trung vào mục tiêu kinh doanh và vấn đề cần giải quyết ("Tại sao?").'
-          },
-          {
-            type: 'multi',
-            prompt: 'Khi bạn có 50.000 bình luận của người dùng, Sentiment Analysis (phân tích cảm xúc) có thể giúp bạn giải quyết bài toán RE như thế nào? (Chọn 3 đáp án đúng)',
-            options: [
-              'So sánh cảm xúc giữa các nhóm người dùng (iOS vs Android, người mới vs lâu năm) để tìm NEED tối ưu từng nền tảng.',
-              'Theo dõi sự thay đổi cảm xúc theo thời gian sau mỗi bản cập nhật để đánh giá mức độ hài lòng với tính năng mới.',
-              'Xác định điểm đau ưu tiên cao bằng cách phân biệt phản ứng "cực kỳ tiêu cực" (lỗi mất dữ liệu) với bình luận "trung tính".',
-              'Sentiment Analysis phân tích tiếng Việt với ĐỘ CHÍNH XÁC cao hơn tiếng Anh, đặc biệt nhận diện hoàn hảo các câu mỉa mai, châm biếm.'
-            ],
-            answer: [0, 1, 2],
-            explanation: 'Sentiment Analysis với tiếng Việt thường có độ chính xác thấp hơn tiếng Anh và dễ nhầm lẫn với các câu mỉa mai, châm biếm.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau về ứng dụng LLM và NLP trong thu thập yêu cầu đúng hay sai?',
-            items: [
-              { text: 'LLM có xu hướng “Phản biện quá mức” và thường xuyên thách thức giả định của người dùng, điều này khiến người dùng không thoải mái.', correct: false },
-              { text: 'LLM có thể thay thế hoàn toàn việc phỏng vấn stakeholder thật.', correct: false },
-              { text: 'Khi dùng LLM cho elicitation, nên chạy cùng prompt với 2–3 LLM khác nhau và so sánh kết quả.', correct: true },
-              { text: 'NLP có thể tự động trích xuất feature request từ hàng nghìn app reviews.', correct: true }
-            ],
-            explanation: 'LLM thường có xu hướng "chiều lòng" người dùng (an toàn, ít phản biện) chứ không phản biện quá mức, và không thể thay thế phỏng vấn trực tiếp.'
-          },
-          {
-            type: 'single',
-            prompt: 'Kỹ thuật phỏng vấn được khuyến nghị nhiều nhất cho thu thập yêu cầu (Elicitation) là gì?',
-            options: [
-              'Phỏng vấn có cấu trúc (Structured)',
-              'Phỏng vấn bán cấu trúc (Semistructured)',
-              'Phỏng vấn nhóm (Group interview)',
-              'Phỏng vấn không cấu trúc (Unstructured)'
-            ],
-            answer: 1,
-            explanation: 'Phỏng vấn bán cấu trúc (Semistructured) vừa có bộ khung câu hỏi chuẩn bị trước để đi đúng hướng, vừa linh hoạt hỏi đào sâu theo câu trả lời của khách hàng.'
-          },
-          {
-            type: 'multi',
-            prompt: 'Sau buổi workshop RE với 4 giờ ghi âm và 150 sticky notes, hiện tại AI có thể làm gì để hỗ trợ bạn? (Chọn 3 đáp án đúng)',
-            options: [
-              'AI có thể phân tích kết quả buổi workshop để trích rút các yêu cầu và phân loại yêu cầu một cách nhanh chóng.',
-              'LLM có thể giúp khám phá và brainstorm yêu cầu, phân tích cảm xúc (sentiment analysis) để xác định điểm đau, dịch và tóm tắt kết quả phỏng vấn.',
-              'AI có thể hỗ trợ phân tích phản hồi người dùng ở quy mô lớn bằng NLP.',
-              'AI có thể thay bạn làm hết các công việc này, đồng thời thay bạn đánh giá và ra quyết định khi cần thiết vì kết quả của AI là "sự thật" không cần kiểm chứng.'
-            ],
-            answer: [0, 1, 2],
-            explanation: 'Kết quả đầu ra của AI luôn cần BA kiểm chứng và con người mới là người chịu trách nhiệm ra quyết định nghiệp vụ.'
-          }
-        ]
-      },
+      bai2: [
+        {
+          id: "b2_1",
+          type: "single",
+          question: "Trong Tháp yêu cầu (Requirements Pyramid), thứ tự phân rã từ mức trừu tượng cao nhất xuống mức chi tiết nhất là gì?",
+          options: [
+            "Test Case → Use Case → Feature → Need",
+            "Need (Nhu cầu) → Feature (Tính năng) → Use Case / User Story → Supplementary Specification (Yêu cầu bổ sung)",
+            "Feature → Need → Business Rule → Stakeholder",
+            "Database Schema → Use Case → Need → Feature"
+          ],
+          answer: 1,
+          explanation: "Tháp yêu cầu đi từ nhu cầu nghiệp vụ/người dùng (Need) xuống các tính năng giải pháp (Feature), sau đó chi tiết hóa thành Use Case/User Story và các yêu cầu phi chức năng bổ sung."
+        },
+        {
+          id: "b2_2",
+          type: "single",
+          question: "Ma trận truy vết yêu cầu (Requirements Traceability Matrix - RTM) dùng để làm gì?",
+          options: [
+            "Theo dõi mối liên kết hai chiều từ nguồn gốc nhu cầu nghiệp vụ đến đặc tả, thiết kế, mã nguồn và ca kiểm thử",
+            "Tính lương thưởng cho lập trình viên theo số dòng code",
+            "Thay thế hoàn toàn sơ đồ cơ sở dữ liệu",
+            "Đo tốc độ đường truyền internet của người dùng"
+          ],
+          answer: 0,
+          explanation: "RTM giúp đảm bảo không bỏ sót yêu cầu nào, không làm thừa tính năng ngoài phạm vi, và đánh giá nhanh phạm vi ảnh hưởng (Impact Analysis) khi có thay đổi."
+        },
+        {
+          id: "b2_3",
+          type: "single",
+          question: "Kỹ thuật Affinity Diagram (Biểu đồ tương đồng) phát huy hiệu quả cao nhất trong tình huống nào?",
+          options: [
+            "Khi cần tối ưu hóa câu truy vấn SQL chạy chậm",
+            "Khi cần tổng hợp, phân loại một lượng lớn ý kiến, ghi chú phỏng vấn hoặc phản hồi rời rạc thành các cụm chủ đề có ý nghĩa",
+            "Khi cần vẽ sơ đồ tuần tự (Sequence Diagram) chi tiết",
+            "Khi cần tính toán chi phí khấu hao máy chủ"
+          ],
+          answer: 1,
+          explanation: "Affinity Diagram giúp nhóm các dữ liệu định tính rời rạc từ brainstorming hoặc khảo sát thành các nhóm nhu cầu cốt lõi."
+        },
+        {
+          id: "b2_4",
+          type: "single",
+          question: "Trong kỹ thuật ưu tiên hóa MoSCoW, chữ 'S' (Should have) biểu thị nhóm yêu cầu như thế nào?",
+          options: [
+            "Bắt buộc phải có, nếu thiếu thì hệ thống không thể vận hành hoặc vi phạm pháp lý",
+            "Quan trọng và mang lại giá trị cao nhưng không sống còn ngay lập tức; có thể tạm dùng giải pháp thay thế ngắn hạn nếu thiếu thời gian",
+            "Có thì tốt, chỉ làm khi còn dư thừa nhiều nguồn lực",
+            "Chắc chắn loại bỏ khỏi phạm vi dự án hiện tại"
+          ],
+          answer: 1,
+          explanation: "MoSCoW gồm: Must have (Bắt buộc), Should have (Nên có - quan trọng nhưng chưa sống còn ngay), Could have (Có thể có), Won't have (Chưa làm ở đợt này)."
+        },
+        {
+          id: "b2_5",
+          type: "single",
+          question: "Mục đích chính của kỹ thuật phân tích nguyên nhân gốc rễ '5 Whys' (5 Tại sao) trong khơi gợi yêu cầu là gì?",
+          options: [
+            "Chất vấn để tìm ra cá nhân mắc lỗi và xử phạt",
+            "Đào sâu vượt qua các triệu chứng bề mặt để tìm ra nguyên nhân gốc rễ thực sự của vấn đề nghiệp vụ",
+            "Tạo ra 5 phiên bản giao diện khác nhau",
+            "Giới hạn mỗi buổi họp chỉ được hỏi đúng 5 câu"
+          ],
+          answer: 1,
+          explanation: "Việc hỏi 'Tại sao?' liên tiếp giúp tránh giải quyết phần ngọn (triệu chứng) mà tập trung xử lý đúng căn nguyên của vấn đề."
+        },
+        {
+          id: "b2_6",
+          type: "single",
+          question: "Trong User Story Mapping (của Jeff Patton), trục ngang phía trên cùng (Backbone) thể hiện điều gì?",
+          options: [
+            "Mức độ ưu tiên từ thấp đến cao",
+            "Dòng chảy các hoạt động/bước chính theo trình tự hành trình của người dùng (User Journey)",
+            "Danh sách các lỗi phần mềm tồn đọng",
+            "Cấu trúc thư mục mã nguồn dự án"
+          ],
+          answer: 1,
+          explanation: "Backbone sắp xếp các bước lớn của người dùng theo trình tự thời gian từ trái sang phải, còn trục dọc bên dưới sắp xếp các User Story chi tiết theo độ ưu tiên."
+        },
+        {
+          id: "b2_7",
+          type: "single",
+          question: "Sản phẩm khả dụng tối thiểu (MVP - Minimum Viable Product) trong User Story Map được xác định bằng cách nào?",
+          options: [
+            "Lấy toàn bộ các tính năng của cột đầu tiên và bỏ qua tất cả các cột còn lại",
+            "Kẻ một đường cắt ngang (Release Slice) chọn ra tập hợp nhỏ nhất các User Story thiết yếu xuyên suốt hành trình người dùng để tạo ra giá trị hoàn chỉnh đầu tiên",
+            "Chọn ngẫu nhiên 10% số User Story dễ lập trình nhất",
+            "Chỉ làm phần giao diện đăng nhập và trang giới thiệu"
+          ],
+          answer: 1,
+          explanation: "MVP phải đi xuyên suốt luồng nghiệp vụ cốt lõi (end-to-end) ở mức tối giản nhất để người dùng thực sự hoàn thành được mục tiêu và phản hồi sớm."
+        },
+        {
+          id: "b2_8",
+          type: "single",
+          question: "Kỹ thuật 'Quan sát thực địa / Theo chân người dùng' (Observation / Job Shadowing) giúp khắc phục nhược điểm nào của phỏng vấn truyền thống?",
+          options: [
+            "Giúp tiết kiệm hoàn toàn thời gian phân tích",
+            "Phát hiện những thao tác ngầm (tacit knowledge), thói quen lách luật (workarounds) và bất cập thực tế mà người dùng thường quên hoặc không diễn đạt được bằng lời",
+            "Thay thế hoàn toàn việc viết tài liệu đặc tả",
+            "Không cần xin phép người dùng trước khi thực hiện"
+          ],
+          answer: 1,
+          explanation: "Con người thường có khoảng cách giữa 'những gì họ nói họ làm' và 'những gì họ thực sự làm'. Quan sát thực tế giúp bộc lộ các yêu cầu ẩn."
+        },
+        {
+          id: "b2_9",
+          type: "single",
+          question: "Nhu cầu ẩn (Latent Needs) theo mô hình Kano là gì?",
+          options: [
+            "Những yêu cầu người dùng đã ghi rõ trong hồ sơ mời thầu",
+            "Những nhu cầu mà người dùng chưa tự nhận thức ra hoặc chưa biết cách diễn đạt, nhưng nếu được đáp ứng sẽ tạo ra sự hài lòng vượt trội",
+            "Những tính năng lỗi thời cần loại bỏ",
+            "Các lỗi bảo mật nghiêm trọng trong hệ thống cũ"
+          ],
+          answer: 1,
+          explanation: "Latent Needs là những nhu cầu tiềm ẩn; việc khám phá được chúng giúp sản phẩm tạo lợi thế cạnh tranh và trải nghiệm đột phá."
+        },
+        {
+          id: "b2_10",
+          type: "multi",
+          question: "Những kỹ thuật khơi gợi yêu cầu (Elicitation Techniques) nào thường được sử dụng trong thực tế? (Chọn nhiều đáp án)",
+          options: [
+            "Phỏng vấn (Interviews)",
+            "Hội thảo yêu cầu (Requirements Workshops / JAD)",
+            "Tạo mẫu thử (Prototyping)",
+            "Phân tích tài liệu hiện có (Document Analysis)",
+            "Biên dịch mã máy (Assembly Disassembly)"
+          ],
+          answer: [0, 1, 2, 3],
+          explanation: "Interviews, Workshops, Prototyping, Document Analysis, Observation, Survey đều là các kỹ thuật khơi gợi yêu cầu kinh điển của BA."
+        },
+        {
+          id: "b2_11",
+          type: "single",
+          question: "Khi có hàng nghìn phản hồi văn bản mở từ sinh viên hoặc khách hàng, cách tiếp cận kết hợp AI/NLP và con người hiệu quả nhất là gì?",
+          options: [
+            "Để LLM tự động quyết định toàn bộ phạm vi dự án mà không cần kiểm tra lại",
+            "Dùng mô hình NLP phân loại cảm xúc/chủ đề quy mô lớn, dùng LLM tóm tắt và gợi ý nhu cầu ẩn, sau đó tổ chức Workshop với con người (Human-in-the-loop) để kiểm chứng",
+            "Xóa bớt 90% dữ liệu để đọc tay cho nhanh",
+            "Chỉ đếm số lượng từ xuất hiện nhiều nhất mà bỏ qua ngữ cảnh"
+          ],
+          answer: 1,
+          explanation: "Kết hợp sức mạnh xử lý dữ liệu lớn của NLP/LLM với vai trò thẩm định nghiệp vụ của chuyên gia (Human-in-the-loop) vừa nhanh vừa đảm bảo độ chính xác."
+        },
+        {
+          id: "b2_12",
+          type: "single",
+          question: "Tạo mẫu thử (Prototyping) mang lại lợi ích lớn nhất nào trong giai đoạn thu thập yêu cầu?",
+          options: [
+            "Tạo ra mã nguồn sạch đạt chuẩn production ngay lập tức",
+            "Giúp người dùng hình dung trực quan giao diện và luồng tương tác sớm, từ đó phát hiện thiếu sót và giảm hiểu lầm trước khi tốn chi phí lập trình thật",
+            "Loại bỏ hoàn toàn nhu cầu kiểm thử hệ thống",
+            "Giúp tăng tốc độ xử lý của cơ sở dữ liệu"
+          ],
+          answer: 1,
+          explanation: "Prototype (Wireframe, Mockup tương tác) giúp cụ thể hóa các ý tưởng trừu tượng, kích thích phản hồi chính xác từ người dùng."
+        },
+        {
+          id: "b2_13",
+          type: "tf",
+          question: "Xác định Đúng/Sai các nhận định về kỹ thuật Khơi gợi yêu cầu:",
+          statements: [
+            { text: "Phân tích tài liệu hiện hành (biểu mẫu, quy chế, báo cáo cũ) giúp BA nắm bắt từ vựng miền nghiệp vụ trước khi đi phỏng vấn.", correct: true },
+            { text: "Bảng khảo sát (Questionnaire/Survey) phù hợp nhất để thảo luận sâu các quy trình phức tạp với 2–3 chuyên gia.", correct: false },
+            { text: "Hội thảo yêu cầu (Workshop) giúp giải quyết nhanh các xung đột quan điểm giữa nhiều phòng ban cùng lúc.", correct: true },
+            { text: "Trong mô hình MoSCoW, nên xếp tất cả 100% yêu cầu vào nhóm 'Must have' để đảm bảo chất lượng.", correct: false }
+          ],
+          explanation: "Survey phù hợp thu thập dữ liệu số lượng lớn chứ không thay thế phỏng vấn sâu; trong MoSCoW nếu mọi thứ đều là Must have thì việc ưu tiên hóa mất ý nghĩa (thường Must <= 60% nỗ lực)."
+        },
+        {
+          id: "b2_14",
+          type: "single",
+          question: "Trong phân tích nguyên nhân gốc rễ, khái niệm 'Single Source of Truth' (Nguồn dữ liệu chuẩn duy nhất) giải quyết trực tiếp vấn đề gì?",
+          options: [
+            "Tình trạng dữ liệu phân tán ở nhiều file Excel/hệ thống rời rạc dẫn đến sai lệch số liệu giữa các phòng ban",
+            "Tình trạng giao diện web có quá nhiều màu sắc",
+            "Tình trạng thiếu máy in tại văn phòng",
+            "Tình trạng mật khẩu người dùng quá ngắn"
+          ],
+          answer: 0,
+          explanation: "Single Source of Truth đảm bảo mọi bộ phận cùng truy xuất một nguồn dữ liệu thống nhất, loại bỏ sai lệch do đồng bộ thủ công."
+        },
+        {
+          id: "b2_15",
+          type: "single",
+          question: "Loại câu hỏi nào nên được ưu tiên sử dụng ở phần đầu buổi phỏng vấn khơi gợi yêu cầu?",
+          options: [
+            "Câu hỏi đóng (Chỉ trả lời Có/Không) để kết thúc nhanh",
+            "Câu hỏi mở (Open-ended questions: Cái gì, Như thế nào, Tại sao) để khuyến khích người dùng chia sẻ bối cảnh và quy trình",
+            "Câu hỏi mang tính dẫn dắt ép buộc người dùng đồng ý với ý kiến của BA",
+            "Câu hỏi về thuật toán cấu trúc dữ liệu"
+          ],
+          answer: 1,
+          explanation: "Câu hỏi mở giúp khai thác thông tin phong phú, tránh định kiến ban đầu của người phỏng vấn."
+        },
+        {
+          id: "b2_16",
+          type: "match",
+          question: "Ghép mỗi kỹ thuật khơi gợi/phân tích yêu cầu với tình huống áp dụng phù hợp nhất:",
+          items: [
+            "Thu thập ý kiến định lượng từ 5.000 sinh viên về mức độ hài lòng với cổng thông tin hiện tại",
+            "Thống nhất quy trình liên phòng ban giữa Phòng Đào tạo, Tài chính và Công tác sinh viên trong 1 buổi làm việc tập trung",
+            "Tìm hiểu các thao tác thủ công thực tế và điểm nghẽn của chuyên viên khi xử lý hồ sơ nhập học",
+            "Tổ chức, phân cụm 80 thẻ ý tưởng hỗn độn sau buổi động não thành 5 nhóm nhu cầu chính"
+          ],
+          targets: [
+            { label: "1. Khảo sát (Survey / Questionnaire)", answer: "Thu thập ý kiến định lượng từ 5.000 sinh viên về mức độ hài lòng với cổng thông tin hiện tại" },
+            { label: "2. Hội thảo yêu cầu (Requirements Workshop)", answer: "Thống nhất quy trình liên phòng ban giữa Phòng Đào tạo, Tài chính và Công tác sinh viên trong 1 buổi làm việc tập trung" },
+            { label: "3. Quan sát thực địa (Observation / Shadowing)", answer: "Tìm hiểu các thao tác thủ công thực tế và điểm nghẽn của chuyên viên khi xử lý hồ sơ nhập học" },
+            { label: "4. Biểu đồ tương đồng (Affinity Diagram)", answer: "Tổ chức, phân cụm 80 thẻ ý tưởng hỗn độn sau buổi động não thành 5 nhóm nhu cầu chính" }
+          ],
+          explanation: "Mỗi kỹ thuật có thế mạnh riêng: Survey cho số đông; Workshop cho đồng thuận đa bên; Observation cho quy trình ngầm thực tế; Affinity Diagram cho phân cụm dữ liệu định tính."
+        },
+        {
+          id: "b2_17",
+          type: "single",
+          question: "Trong mô hình Kano, nhóm thuộc tính 'Must-be / Basic Quality' (Chất lượng hiển nhiên) có đặc điểm gì?",
+          options: [
+            "Nếu không có thì khách hàng cực kỳ bất mãn, nhưng nếu làm tốt hơn mức chuẩn thì mức độ hài lòng cũng không tăng thêm nhiều",
+            "Càng đầu tư nhiều thì mức độ hài lòng tăng tuyến tính",
+            "Khách hàng không hề kỳ vọng nhưng nếu có sẽ rất bất ngờ thích thú",
+            "Làm tăng sự bất mãn của khách hàng nếu xuất hiện"
+          ],
+          answer: 0,
+          explanation: "Basic Quality là những kỳ vọng mặc định (ví dụ hệ thống tính đúng điểm, không mất dữ liệu); thiếu là thất bại nhưng có thì được xem là đương nhiên."
+        },
+        {
+          id: "b2_18",
+          type: "single",
+          question: "Khi các Stakeholder đưa ra những yêu cầu mâu thuẫn nhau (ví dụ: Phòng Tài chính muốn khóa học phần ngay khi nợ phí, còn Cố vấn học tập muốn cho phép đăng ký trước rồi đóng sau), BA nên xử lý thế nào?",
+          options: [
+            "Tự ý chọn theo ý kiến của người mình quen thân hơn",
+            "Tổ chức phiên thương lượng/đối chiếu với mục tiêu nghiệp vụ cấp cao (BR) và quy chế tổ chức để tìm phương án dung hòa hoặc trình cấp có thẩm quyền quyết định",
+            "Lập trình cả hai tính năng chạy song song để hệ thống tự chọn",
+            "Bỏ qua cả hai yêu cầu và không nhắc lại"
+          ],
+          answer: 1,
+          explanation: "Xung đột yêu cầu cần được giải quyết minh bạch dựa trên mục tiêu nghiệp vụ chung, dữ liệu tác động và thẩm quyền phê duyệt."
+        },
+        {
+          id: "b2_19",
+          type: "single",
+          question: "Truy vết ngược (Backward Traceability) từ một ca kiểm thử (Test Case) hoặc tính năng ngược về Yêu cầu nghiệp vụ giúp ích gì?",
+          options: [
+            "Chứng minh rằng mọi tính năng đang xây dựng đều có lý do nghiệp vụ chính đáng, tránh 'Gold Plating' (làm thừa tính năng vô ích)",
+            "Tự động sinh ra tài liệu hướng dẫn cài đặt",
+            "Giảm dung lượng bộ nhớ RAM của ứng dụng",
+            "Thay thế vai trò của kiểm thử viên"
+          ],
+          answer: 0,
+          explanation: "Backward Traceability ngăn chặn việc lập trình viên hoặc BA tự thêm thắt các tính năng không xuất phát từ nhu cầu thực tế."
+        },
+        {
+          id: "b2_20",
+          type: "single",
+          question: "Sự khác biệt giữa 'Throwaway Prototype' (Mẫu thử dùng một lần) và 'Evolutionary Prototype' (Mẫu thử tiến hóa) là gì?",
+          options: [
+            "Throwaway Prototype dùng để khám phá/làm rõ yêu cầu rồi bỏ đi để xây dựng hệ thống thật từ đầu; Evolutionary Prototype được tinh chỉnh và phát triển dần thành sản phẩm chính thức",
+            "Throwaway Prototype chỉ vẽ trên giấy; Evolutionary Prototype chỉ làm bằng PowerPoint",
+            "Hai khái niệm này hoàn toàn giống nhau",
+            "Evolutionary Prototype không bao giờ cho người dùng xem thử"
+          ],
+          answer: 0,
+          explanation: "Throwaway giúp khám phá nhanh các yêu cầu chưa rõ ràng mà không bị ràng buộc bởi kiến trúc kỹ thuật; Evolutionary xây dựng nền tảng vững chắc để mở rộng dần."
+        },
+        {
+          id: "b2_21",
+          type: "single",
+          question: "Trong User Story Map, việc sắp xếp các thẻ Story theo chiều dọc từ trên xuống dưới thể hiện điều gì?",
+          options: [
+            "Thứ tự bảng chữ cái của tên tính năng",
+            "Mức độ ưu tiên và tính thiết yếu giảm dần (các tính năng quan trọng nhất nằm ở trên cùng)",
+            "Số lượng lập trình viên tham gia",
+            "Thứ tự các bảng trong cơ sở dữ liệu"
+          ],
+          answer: 1,
+          explanation: "Trục dọc biểu diễn độ ưu tiên từ cao xuống thấp, giúp dễ dàng kẻ các đường cắt phát hành (Release Slices) theo từng phiên bản."
+        }
+      ],
 
-      bai3: {
-        title: 'BÀI 3: MÔ HÌNH HÓA BPMN & KẾ HOẠCH RMP',
-        duration: 20 * 60,
-        questions: [
-          {
-            type: 'single',
-            prompt: 'RMP (Requirement Management Plan) là gì?',
-            options: [
-              'Tài liệu mô tả cách thức tổ chức, thực hiện và kiểm soát các hoạt động RE',
-              'Tài liệu đặc tả yêu cầu phi chức năng theo FURPS+',
-              'Tài liệu mô tả các yêu cầu chức năng của hệ thống',
-              'Danh sách các NEED đã được ưu tiên theo MoSCoW'
-            ],
-            answer: 0,
-            explanation: 'RMP là tài liệu định nghĩa quy trình, vai trò, công cụ và quy tắc để tổ chức, thực hiện và kiểm soát toàn bộ hoạt động kỹ nghệ yêu cầu (RE).'
-          },
-          {
-            type: 'single',
-            prompt: 'Nội dung nào sau đây KHÔNG thuộc phạm vi xây dựng của một Kế hoạch Quản lý Yêu cầu (Requirements Management Plan - RMP) tiêu chuẩn?',
-            options: [
-              'Chiến lược và công cụ quản lý truy xuất nguồn gốc yêu cầu (Traceability Strategy).',
-              'Quy trình xử lý và phê duyệt khi có yêu cầu thay đổi (Change Control Process).',
-              'Thuật toán và mô hình học máy chi tiết được dùng để tối ưu hóa cơ sở dữ liệu (Technical Implementation).',
-              'Danh sách các thuộc tính yêu cầu cần theo dõi như độ ưu tiên, trạng thái, người sở hữu (Requirements Attributes).'
-            ],
-            answer: 2,
-            explanation: 'Thuật toán và mô hình tối ưu hóa cơ sở dữ liệu thuộc thiết kế kỹ thuật (System Design / Implementation), không thuộc phạm vi quản lý yêu cầu của RMP.'
-          },
-          {
-            type: 'single',
-            prompt: 'Trong RMP cho DevOps, thành phần nào được bổ sung so với RMP truyền thống?',
-            options: [
-              'Các yêu cầu vận hành (giám sát, logging, alerting, rollback)',
-              'Tiêu chí chấp nhận yêu cầu',
-              'Phân công vai trò RE Lead và BA',
-              'Ma trận traceability dự kiến'
-            ],
-            answer: 0,
-            explanation: 'DevOps tích hợp phát triển và vận hành nên RMP mở rộng phạm vi bao gồm cả Operational Requirements (monitoring, logging, alerting, rollback).'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả để hoàn thành phát biểu sau:\n"Khác với SRS lưu trữ nội dung chi tiết của hệ thống, ____(1)____ là tài liệu định nghĩa ____(2)____ xuyên suốt vòng đời dự án, giúp kiểm soát sự thay đổi và duy trì độ truy xuất nguồn gốc của yêu cầu."',
-            bank: [
-              'Kế hoạch quản lý yêu cầu (RMP)',
-              'Quy trình và công cụ quản lý',
-              'Đặc tả kiến trúc hệ thống (SAD)',
-              'Mã nguồn và kịch bản kiểm thử'
-            ],
-            slots: [
-              { label: 'Chỗ trống (1)', correct: 'Kế hoạch quản lý yêu cầu (RMP)' },
-              { label: 'Chỗ trống (2)', correct: 'Quy trình và công cụ quản lý' }
-            ],
-            explanation: 'RMP định nghĩa quy trình và công cụ quản lý yêu cầu xuyên suốt dự án, khác với SRS là nơi chứa nội dung đặc tả chi tiết.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau về RMP đúng hay sai?',
-            items: [
-              { text: 'CMMI yêu cầu phải có RMP để đạt Mức 2 (Managed) - Quản lý yêu cầu như một Process Area then chốt.', correct: true },
-              { text: 'RMP mô tả các yêu cầu chức năng và phi chức năng của hệ thống.', correct: false },
-              { text: 'RMP cho dự án Agile 5–9 người thường chỉ dài 2–3 trang, tập trung vào DoR, DoD, công cụ, nhịp sự kiện RE.', correct: true },
-              { text: 'RMP là tài liệu tĩnh, không cần cập nhật sau khi đã được phê duyệt.', correct: false }
-            ],
-            explanation: 'RMP không mô tả chi tiết yêu cầu chức năng/phi chức năng (đó là việc của SRS) và RMP là tài liệu sống (living document), cần cập nhật khi dự án thay đổi.'
-          },
-          {
-            type: 'dnd',
-            prompt: 'Kéo/Thả để nối thành phần RMP với mô tả công việc tương ứng:',
-            bank: [
-              'Phân công Vai trò & Trách nhiệm (Roles & Responsibilities)',
-              'Chiến lược công cụ & Hạ tầng (Tooling Strategy)',
-              'Tiêu chí chất lượng yêu cầu (Requirements Quality Criteria)',
-              'Cơ chế kiểm soát thay đổi (Change Control Mechanism)'
-            ],
-            slots: [
-              { label: 'Xác định BA thu thập yêu cầu, Tech Lead thẩm định khả thi, PO quyết định cuối cùng:', correct: 'Phân công Vai trò & Trách nhiệm (Roles & Responsibilities)' },
-              { label: 'Quyết định dùng Jira quản lý Backlog, Confluence lưu tri thức và Figma vẽ Mockup:', correct: 'Chiến lược công cụ & Hạ tầng (Tooling Strategy)' },
-              { label: 'Thiết lập checklist đảm bảo User Story đạt chuẩn INVEST trước khi vào Sprint:', correct: 'Tiêu chí chất lượng yêu cầu (Requirements Quality Criteria)' },
-              { label: 'Lập quy trình xử lý khi khách hàng muốn bổ sung tính năng hoặc sửa yêu cầu:', correct: 'Cơ chế kiểm soát thay đổi (Change Control Mechanism)' }
-            ],
-            explanation: 'Mỗi mô tả phản ánh chính xác chức năng của 4 thành phần cốt lõi trong RMP.'
-          },
-          {
-            type: 'single',
-            prompt: 'BPMN là viết tắt của cụm từ nào?',
-            options: [
-              'Business Process Model and Notation',
-              'Business Planning Model Network',
-              'Business Process Management Notation',
-              'Best Practice Modeling Norm'
-            ],
-            answer: 0,
-            explanation: 'BPMN là viết tắt của Business Process Model and Notation (chuẩn quốc tế ISO/IEC 19510).'
-          },
-          {
-            type: 'single',
-            prompt: 'Trong BPMN, phần tử nào đại diện cho điểm rẽ nhánh hoặc hội tụ trong quy trình?',
-            options: [
-              'Gateway (hình thoi)',
-              'Event (hình tròn)',
-              'Activity (hình chữ nhật bo góc)',
-              'Data Object (biểu tượng tài liệu)'
-            ],
-            answer: 0,
-            explanation: 'Gateway (ký hiệu hình thoi) dùng để kiểm soát sự phân nhánh (fork/decision) và hội tụ (join/merge) của luồng quy trình.'
-          },
-          {
-            type: 'single',
-            prompt: 'Trong BPMN, Exclusive Gateway tương đương với cấu trúc lập trình nào?',
-            options: [
-              'if-else',
-              'Hàm đệ quy',
-              'Vòng lặp for',
-              'try-catch'
-            ],
-            answer: 0,
-            explanation: 'Exclusive Gateway (XOR) chỉ cho phép duy nhất 1 nhánh được thực thi dựa trên điều kiện, tương đương cấu trúc rẽ nhánh if-else.'
-          },
-          {
-            type: 'single',
-            prompt: 'Khi vẽ sơ đồ BPMN, để mô tả sự trao đổi thông tin hoặc tín hiệu giữa hai quy trình nằm ở hai Pool độc lập khác nhau (ví dụ: giữa "Khách hàng" và "Hệ thống Bán hàng"), bạn bắt buộc phải sử dụng loại đường liên kết nào?',
-            options: [
-              'Association (Liên kết dữ liệu)',
-              'Conditional Flow (Luồng điều kiện)',
-              'Sequence Flow (Luồng thực thi)',
-              'Message Flow (Luồng thông điệp)'
-            ],
-            answer: 3,
-            explanation: 'Sequence Flow không được phép cắt qua ranh giới Pool; giao tiếp giữa các Pool bắt buộc phải dùng Message Flow (mũi tên đứt nét).'
-          },
-          {
-            type: 'single',
-            prompt: 'Khi đọc sơ đồ quy trình BPMN 2.0, một hoạt động (Activity) dạng hình chữ nhật bo góc có hình dấu cộng (+) nhỏ ở mép dưới đại diện cho đối tượng nào?',
-            options: [
-              'Một Call Activity gọi đến một quy trình toàn cục độc lập ngoài hệ thống.',
-              'Một Sub-process thu gọn (Collapsed Sub-process) có thể phân rã thành quy trình con chi tiết hơn.',
-              'Một Task lặp (Loop Activity) thực hiện nhiều lần theo điều kiện.',
-              'Một Sub-process mở rộng (Expanded Sub-process) hiển thị toàn bộ luồng công việc bên trong.'
-            ],
-            answer: 1,
-            explanation: 'Dấu cộng (+) ở cạnh dưới hình chữ nhật bo góc biểu thị Collapsed Sub-process — một quy trình con được thu gọn.'
-          },
-          {
-            type: 'tf',
-            prompt: 'Các phát biểu sau về trích xuất yêu cầu từ BPMN đúng hay sai?',
-            items: [
-              { text: 'Data Object và Data Store trong BPMN chỉ dùng để trang trí cho sơ đồ trực quan, hoàn toàn không hỗ trợ xác định yêu cầu dữ liệu.', correct: false },
-              { text: 'Gateway và điều kiện trên nhánh dẫn đến Business Rules (luật nghiệp vụ).', correct: true },
-              { text: 'Một Task trong BPMN thường được phân rã thành một hoặc nhiều Use Case / User Story chi tiết để mô tả chức năng hệ thống.', correct: true },
-              { text: 'Sự xuất hiện của Message Flow giữa hai Pool độc lập gợi ý trực tiếp về các Yêu cầu Tích hợp (Integration Requirements) hoặc giao diện API.', correct: true }
-            ],
-            explanation: 'Data Object và Data Store là cơ sở quan trọng để xác định Data Requirements (yêu cầu dữ liệu), không phải chỉ để trang trí.'
-          },
-          {
-            type: 'single',
-            prompt: 'Khi ứng dụng Mô hình ngôn ngữ lớn (LLM) để tự động khởi tạo sơ đồ BPMN từ tài liệu mô tả quy trình nghiệp vụ bằng văn bản, thách thức/hạn chế cốt lõi nào sau đây đòi hỏi Business Analyst (BA) bắt buộc phải thẩm định lại kết quả?',
-            options: [
-              'LLM chỉ có khả năng sinh ra định nghĩa XML mức Executable mà không thể tạo cấu trúc sơ đồ hình ảnh trực quan.',
-              'Hiện tượng ảo giác (Hallucination) khiến LLM tự tạo thêm các bước/quy tắc nghiệp vụ nghe rất logic nhưng không hề có trong mô tả thực tế.',
-              'LLM yêu cầu phải có dữ liệu nhật ký sự kiện (Event Logs) từ hệ thống ERP/CRM mới có thể suy ra dòng chảy quy trình.',
-              'Mô hình ngôn ngữ chỉ hỗ trợ bóc tách quy trình tuyến tính, hoàn toàn không thể nhận diện các cổng phân nhánh (Gateways).'
-            ],
-            answer: 1,
-            explanation: 'LLM thường gặp hiện tượng ảo giác (Hallucination) hoặc thiếu ngữ cảnh nghiệp vụ đặc thù nên tự thêm bớt bước không có thật, đòi hỏi BA phải kiểm chứng.'
-          },
-          {
-            type: 'multi',
-            prompt: 'Bạn sở hữu tệp event_log.csv gồm 10.000 dòng từ hệ thống TMS cũ (CaseID, Activity, Timestamp, User). Khi đưa vào công cụ Process Mining, những Phát hiện (Insights) và Yêu cầu tương ứng nào dưới đây là ĐÚNG và BẢN CHẤT? (Chọn 3 đáp án đúng)',
-            options: [
-              'Insight về Điểm nghẽn và Thao tác Thất bại -> Yêu cầu: Hiển thị cảnh báo trực quan các môn bị trùng lịch hoặc hết chỗ ngay từ danh sách chọn môn.',
-              'Insight về Hiệu năng và Độ tin cậy -> Yêu cầu: Nâng giới hạn thời gian chờ (Timeout) và tích hợp tính năng tự động lưu giỏ hàng đăng ký.',
-              'Insight về Trải nghiệm Luồng chuyển tab -> Yêu cầu: Tích hợp trực tiếp màn hình Thời khóa biểu xem trước vào giao diện đăng ký để loại bỏ thao tác chuyển trang.',
-              'Insight về Cảm xúc -> Process Mining phân tích tần số click để kết luận 45% sinh viên bực bội và yêu cầu đổi màu giao diện theo cảm xúc.'
-            ],
-            answer: [0, 1, 2],
-            explanation: 'Process Mining khai phá các điểm nghẽn thời gian, vòng lặp lỗi và hành vi đi đường vòng (chuyển tab) từ log; nó không đo được cảm xúc sinh học qua tần số click.'
-          },
-          {
-            type: 'multi',
-            prompt: 'Dữ liệu event log cho thấy gần 80% học viên không truy cập hệ thống trong 3 tuần đầu, nhưng lại thao tác dồn dập trong 6 tiếng trước Deadline đóng bài học. Để giải quyết hiện tượng "học nhồi nhét" và rủi ro sập server phút chót, hệ thống TMS mới cần bổ sung các yêu cầu nào? (Chọn 3 đáp án đúng)',
-            options: [
-              'Tự động Cảnh báo Rủi ro Không hoàn thành: Phát hiện và gửi danh sách "Học viên có nguy cơ trễ hạn" cho giảng viên/cố vấn.',
-              'Điều phối Tiến độ Học tập và Nhắc nhở Thông minh: Phân bổ bài học theo từng chặng và gửi thông báo nhắc nhở định kỳ.',
-              'Đảm bảo Khả năng Mở rộng và Chịu tải Hệ thống: Hạ tầng có khả năng tự động mở rộng tài nguyên (Auto-scaling) khi lượng truy cập tăng đột biến.',
-              'Thu thập và Cảnh báo Phản hồi Khóa học: Hiển thị cửa sổ khảo sát chất lượng bài giảng ngay khi học viên hoàn thành từng bài học.'
-            ],
-            answer: [0, 1, 2],
-            explanation: 'Các giải pháp cảnh báo sớm tiến độ, chia nhỏ chặng học và Auto-scaling hạ tầng giải quyết trực tiếp bài toán dồn ứ phút chót.'
-          },
-          {
-            type: 'multi',
-            prompt: 'Chọn các phát biểu ĐÚNG về việc ứng dụng AI/LLM và Khai phá quy trình (Process Mining) trong các giai đoạn của Kỹ nghệ yêu cầu? (Chọn 3 đáp án đúng)',
-            options: [
-              'Giai đoạn sau dự án: Định kỳ phân tích Event Logs bằng Process Mining giúp phát hiện bottlenecks hoặc deviations làm cơ sở định lượng cho Change Request.',
-              'Khả năng thấu hiểu cảm xúc: LLM đã có trí tuệ cảm xúc thực sự (EQ) và ý thức tự thân nên có thể thay thế hoàn toàn BA trong việc đồng cảm với Stakeholders.',
-              'Giai đoạn trong dự án: BA dùng LLM khởi tạo nhanh bản thảo BPMN từ biên bản phỏng vấn, sau đó dùng Conformance Checking đối chiếu thực tế.',
-              'Giai đoạn tiền dự án: Khi nâng cấp hệ thống cũ, BA nên chạy Process Discovery để tái lập quy trình thực tế (As-Is), tránh tự động hóa quy trình đã hỏng.'
-            ],
-            answer: [0, 2, 3],
-            explanation: 'AI/LLM không có ý thức tự thân hay EQ thực sự nên không thể thay thế hoàn toàn con người trong giao tiếp và xây dựng lòng tin.'
-          }
-        ]
-      }
+      bai3: [
+        {
+          id: "b3_1",
+          type: "single",
+          question: "Kế hoạch Quản lý Yêu cầu (Requirements Management Plan - RMP) có mục đích chính là gì?",
+          options: [
+            "Mô tả chi tiết thuật toán mã hóa dữ liệu",
+            "Xác định quy trình, công cụ, vai trò, phương pháp khơi gợi, đặc tả, ưu tiên hóa, truy vết và kiểm soát thay đổi yêu cầu xuyên suốt dự án",
+            "Thay thế hoàn toàn tài liệu đặc tả yêu cầu SRS",
+            "Lập danh sách thiết bị phần cứng cần mua sắm"
+          ],
+          answer: 1,
+          explanation: "RMP trả lời câu hỏi 'Làm thế nào để quản lý các yêu cầu?' (How), thiết lập luật chơi và quy trình quản trị yêu cầu trước khi đi sâu vào nội dung yêu cầu (What)."
+        },
+        {
+          id: "b3_2",
+          type: "single",
+          question: "Trong mô hình phát triển Waterfall (Thác nước), hoạt động quản lý yêu cầu có đặc điểm nổi bật nào?",
+          options: [
+            "Không viết tài liệu yêu cầu mà chỉ trao đổi miệng hàng ngày",
+            "Thu thập và chốt cơ sở yêu cầu (Baseline) đầy đủ ngay từ giai đoạn đầu; mọi thay đổi về sau phải qua quy trình kiểm soát thay đổi (CCB) nghiêm ngặt",
+            "Thay đổi phạm vi tự do ở cuối mỗi tuần mà không cần đánh giá tác động",
+            "Chỉ viết yêu cầu sau khi đã lập trình xong"
+          ],
+          answer: 1,
+          explanation: "Waterfall hướng tới sự ổn định và dự đoán trước, do đó yêu cầu được đặc tả chi tiết sớm, ký duyệt Baseline và kiểm soát chặt chẽ mọi biến động."
+        },
+        {
+          id: "b3_3",
+          type: "single",
+          question: "Trong môi trường Agile/Scrum, công cụ và cơ chế quản lý yêu cầu trung tâm là gì?",
+          options: [
+            "Tài liệu SRS dày 500 trang đóng băng suốt 2 năm",
+            "Product Backlog động được sắp xếp thứ tự ưu tiên liên tục bởi Product Owner, tinh chỉnh dần (Backlog Refinement) qua từng Sprint",
+            "Sơ đồ mạng vật lý của trung tâm dữ liệu",
+            "Biên bản nghiệm thu thanh lý hợp đồng"
+          ],
+          answer: 1,
+          explanation: "Agile đón nhận sự thay đổi thông qua Product Backlog sống động, ưu tiên hóa liên tục và chi tiết hóa vừa đủ trước mỗi Sprint (Just-in-time)."
+        },
+        {
+          id: "b3_4",
+          type: "single",
+          question: "Mô hình quản lý yêu cầu Hybrid (Lai ghép) phù hợp nhất với loại dự án nào?",
+          options: [
+            "Dự án nghiên cứu nhỏ chỉ có 1 người làm trong 3 ngày",
+            "Dự án lớn có ngân sách, thời hạn và khung pháp lý/kiến trúc cốt lõi cố định (cần xác định khung tổng thể sớm), nhưng giao diện và quy trình tác nghiệp chi tiết cần phản hồi linh hoạt theo từng giai đoạn",
+            "Dự án không có bất kỳ người dùng nào",
+            "Dự án chỉ sao chép nguyên xi phần mềm có sẵn"
+          ],
+          answer: 1,
+          explanation: "Hybrid kết hợp tính kỷ luật ở tầng khung kiến trúc/nghiệp vụ cốt lõi (Upfront) với sự linh hoạt trong triển khai và tinh chỉnh chi tiết theo từng đợt (Iterative/Agile)."
+        },
+        {
+          id: "b3_5",
+          type: "single",
+          question: "Mức mô hình hóa BPMN nào được dùng phổ biến nhất trong giai đoạn thu thập và phân tích ban đầu?",
+          options: [
+            "Formal (Hình thức)",
+            "Executable (Thực thi)",
+            "Descriptive (Mô tả)",
+            "Analytical (Phân tích)"
+          ],
+          answer: 2,
+          explanation: "Mức Descriptive (Mô tả) sử dụng tập ký hiệu BPMN cốt lõi, trực quan và dễ hiểu nhất giúp BA và các bên liên quan nghiệp vụ dễ dàng giao tiếp, thống nhất luồng quy trình ngay từ giai đoạn đầu."
+        },
+        {
+          id: "b3_6",
+          type: "single",
+          question: "Mức mô hình hóa BPMN 'Analytical' (Phân tích) bổ sung thêm yếu tố gì so với mức 'Descriptive'?",
+          options: [
+            "Chỉ dùng đúng 1 hình tròn và 1 hình chữ nhật",
+            "Bổ sung các ký hiệu xử lý ngoại lệ, sự kiện trung gian (Timer, Message, Error), luồng rẽ nhánh phức tạp và dữ liệu để phân tích chi tiết các kịch bản nghiệp vụ",
+            "Chuyển toàn bộ sơ đồ thành mã nhị phân",
+            "Loại bỏ hoàn toàn Pool và Lane"
+          ],
+          answer: 1,
+          explanation: "Mức Analytical phục vụ phân tích chuyên sâu đầy đủ luồng chính lẫn luồng ngoại lệ, giúp chuyển hóa sang đặc tả yêu cầu hệ thống chính xác."
+        },
+        {
+          id: "b3_7",
+          type: "single",
+          question: "Trong BPMN 2.0, sự khác biệt giữa 'Pool' và 'Lane' là gì?",
+          options: [
+            "Pool đại diện cho một tổ chức, hệ thống hoặc thực thể quy trình độc lập; Lane là các phân làn bên trong Pool để phân chia vai trò/phòng ban thực hiện",
+            "Pool dùng để vẽ cơ sở dữ liệu; Lane dùng để vẽ giao diện",
+            "Pool chỉ dùng cho quy trình tự động; Lane chỉ dùng cho quy trình thủ công",
+            "Hai ký hiệu này hoàn toàn giống nhau"
+          ],
+          answer: 0,
+          explanation: "Pool phân tách các bên tham gia độc lập (giao tiếp qua Message Flow), còn Lane phân định trách nhiệm của từng vai trò/bộ phận bên trong một Pool."
+        },
+        {
+          id: "b3_8",
+          type: "single",
+          question: "Trong BPMN 2.0, ký hiệu hình thoi chứa dấu '+' (Parallel Gateway) có ý nghĩa gì?",
+          options: [
+            "Chỉ chọn duy nhất một nhánh đúng điều kiện",
+            "Rẽ nhánh đồng thời (tất cả các luồng đầu ra đều được thực hiện song song) hoặc hợp nhất chờ tất cả các nhánh song song hoàn tất",
+            "Kết thúc ngay lập tức toàn bộ quy trình",
+            "Báo lỗi hệ thống và gửi email cho quản trị viên"
+          ],
+          answer: 1,
+          explanation: "Parallel Gateway (+) dùng để kích hoạt các hoạt động diễn ra đồng thời (AND-split) và đồng bộ hóa chờ tất cả hoàn thành (AND-join)."
+        },
+        {
+          id: "b3_9",
+          type: "single",
+          question: "Ký hiệu hình thoi chứa dấu 'X' (Exclusive Gateway - XOR) trong BPMN 2.0 biểu thị điều gì?",
+          options: [
+            "Luồng quy trình rẽ sang một nhánh duy nhất thỏa mãn điều kiện tại thời điểm kiểm tra",
+            "Thực hiện tất cả các nhánh cùng một lúc",
+            "Xóa bỏ dữ liệu của bước trước đó",
+            "Tạm dừng quy trình trong 24 giờ"
+          ],
+          answer: 0,
+          explanation: "Exclusive Gateway (XOR) là điểm quyết định chỉ cho phép luồng đi theo đúng một con đường duy nhất dựa trên điều kiện nghiệp vụ."
+        },
+        {
+          id: "b3_10",
+          type: "single",
+          question: "Sự khác biệt giữa quy trình 'As-Is' và quy trình 'To-Be' là gì?",
+          options: [
+            "As-Is mô tả quy trình nghiệp vụ hiện trạng đang vận hành (kèm các điểm nghẽn); To-Be mô tả quy trình tương lai đã được cải tiến và hỗ trợ bởi hệ thống mới",
+            "As-Is là quy trình của khách hàng; To-Be là quy trình của đối thủ cạnh tranh",
+            "As-Is dùng cho Agile; To-Be dùng cho Waterfall",
+            "As-Is chỉ vẽ trên giấy; To-Be bắt buộc vẽ bằng mã lập trình"
+          ],
+          answer: 0,
+          explanation: "Phân tích As-Is giúp hiểu thực trạng và tìm ra nút thắt, từ đó thiết kế mô hình To-Be tối ưu hơn."
+        },
+        {
+          id: "b3_11",
+          type: "single",
+          question: "Bảng quyết định (Decision Table) là công cụ đặc tả hiệu quả nhất trong trường hợp nào?",
+          options: [
+            "Khi cần vẽ sơ đồ phân cấp các phòng ban trong công ty",
+            "Khi quy tắc nghiệp vụ có nhiều điều kiện kết hợp phức tạp dẫn đến các hành động khác nhau, giúp đảm bảo không bỏ sót tổ hợp điều kiện nào",
+            "Khi cần đo tốc độ phản hồi của trang web",
+            "Khi cần thiết kế bảng màu cho thương hiệu"
+          ],
+          answer: 1,
+          explanation: "Decision Table liệt kê hệ thống tất cả các tổ hợp điều kiện (Conditions) và hành động tương ứng (Actions), giúp phát hiện trường hợp thiếu sót hoặc mâu thuẫn logic."
+        },
+        {
+          id: "b3_12",
+          type: "single",
+          question: "So với Bảng quyết định (Decision Table), Cây quyết định (Decision Tree) có ưu điểm nổi bật nào?",
+          options: [
+            "Trực quan hóa trình tự đánh giá các điều kiện theo dạng nhánh cây từ trái sang phải, giúp người dùng nghiệp vụ dễ đọc và theo dõi luồng suy luận",
+            "Lưu trữ được hàng triệu bản ghi giao dịch tài chính",
+            "Tự động biên dịch thành ứng dụng di động",
+            "Không bao giờ cần cập nhật khi quy định thay đổi"
+          ],
+          answer: 0,
+          explanation: "Decision Tree rất trực quan khi giải thích logic ra quyết định theo từng bước với các bên liên quan không chuyên về kỹ thuật."
+        },
+        {
+          id: "b3_13",
+          type: "tf",
+          question: "Đánh giá Đúng/Sai các quy tắc vẽ sơ đồ BPMN 2.0 chuẩn:",
+          statements: [
+            { text: "Luồng tuần tự (Sequence Flow - nét liền) có thể nối trực tiếp từ một Task ở Pool A sang một Task ở Pool B.", correct: false },
+            { text: "Luồng thông điệp (Message Flow - nét đứt) được dùng để mô tả sự trao đổi thông tin giữa hai Pool khác nhau.", correct: true },
+            { text: "Mỗi quy trình BPMN rõ ràng cần có ít nhất một sự kiện bắt đầu (Start Event) và sự kiện kết thúc (End Event).", correct: true },
+            { text: "Mọi hoạt động (Task) trong BPMN đều phải do phần mềm tự động thực hiện 100%, không có User Task hay Manual Task.", correct: false }
+          ],
+          explanation: "Sequence Flow chỉ nối các phần tử trong cùng một Pool; giao tiếp giữa các Pool khác nhau bắt buộc dùng Message Flow."
+        },
+        {
+          id: "b3_14",
+          type: "single",
+          question: "Dữ liệu đầu vào bắt buộc để thực hiện kỹ thuật Khai phá quy trình (Process Mining) là gì?",
+          options: [
+            "Bản vẽ kiến trúc tòa nhà văn phòng",
+            "Nhật ký sự kiện (Event Logs) trích xuất từ hệ thống CNTT chứa tối thiểu Case ID (Mã trường hợp), Activity (Tên hoạt động) và Timestamp (Dấu thời gian)",
+            "Danh sách số điện thoại cá nhân của toàn bộ nhân viên",
+            "Bản thiết kế logo của doanh nghiệp"
+          ],
+          answer: 1,
+          explanation: "Process Mining phân tích dữ liệu lịch sử thực tế từ Event Logs (Case ID, Activity, Timestamp) để tái hiện, kiểm tra và tối ưu quy trình."
+        },
+        {
+          id: "b3_15",
+          type: "single",
+          question: "Từ một sơ đồ quy trình nghiệp vụ BPMN, chuyên viên BA thường trích xuất ra những thành phần yêu cầu nào?",
+          options: [
+            "Trích xuất các bước tương tác giữa người dùng và hệ thống thành Use Case / User Story, và các điều kiện tại Gateway thành Business Rules",
+            "Trích xuất địa chỉ IP của máy chủ",
+            "Trích xuất mức lương của từng nhân sự",
+            "Trích xuất mã nguồn thư viện đồ họa"
+          ],
+          answer: 0,
+          explanation: "Mỗi User Task/Service Task trên làn hệ thống gợi ý các chức năng (Use Case/User Story), còn các cổng rẽ nhánh (Gateway) chứa các điều kiện chính là Business Rules."
+        },
+        {
+          id: "b3_16",
+          type: "match",
+          question: "Hãy kéo các Mô tả hoạt động thực tế ở danh sách bên dưới thả vào đúng Loại process mining (Khai phá quy trình) tương ứng:",
+          items: [
+            "Chỉ từ event logs có thể tự động sinh ra sơ đồ quy trình BPMN",
+            "Dùng dữ liệu Event Logs để gắn thêm các chỉ số thời gian chờ, điểm nghẽn (bottleneck), chi phí và tần suất thực thi lên mô hình BPMN hiện có nhằm tối ưu hóa quy trình.",
+            "Khám phá danh sách người dùng.",
+            "Đối sánh giữa dòng vết sự kiện thực tế trong Event Logs với mô hình BPMN chuẩn (To-Be) để chỉ ra các điểm vi phạm quy định, bỏ qua bước duyệt hoặc đi sai luồng."
+          ],
+          targets: [
+            { label: "1. Conformance Checking (Kiểm tra độ tuân thủ)", answer: "Đối sánh giữa dòng vết sự kiện thực tế trong Event Logs với mô hình BPMN chuẩn (To-Be) để chỉ ra các điểm vi phạm quy định, bỏ qua bước duyệt hoặc đi sai luồng." },
+            { label: "2. Process Enhancement (Nâng cao/Tối ưu quy trình)", answer: "Dùng dữ liệu Event Logs để gắn thêm các chỉ số thời gian chờ, điểm nghẽn (bottleneck), chi phí và tần suất thực thi lên mô hình BPMN hiện có nhằm tối ưu hóa quy trình." },
+            { label: "3. Process Discovery (Khám phá quy trình)", answer: "Chỉ từ event logs có thể tự động sinh ra sơ đồ quy trình BPMN" }
+          ],
+          explanation: "Process Discovery khám phá mô hình từ Event Logs; Conformance Checking đối chiếu thực tế với mô hình chuẩn để tìm sai lệch; Process Enhancement làm giàu mô hình bằng các chỉ số hiệu năng để tối ưu. ('Khám phá danh sách người dùng.' là phương án nhiễu)."
+        },
+        {
+          id: "b3_17",
+          type: "single",
+          question: "Nếu một quy trình nghiệp vụ có 3 điều kiện nhị phân (Đúng/Sai) độc lập nhau, một Bảng quyết định (Decision Table) đầy đủ không rút gọn sẽ có bao nhiêu cột quy tắc (Rules)?",
+          options: [
+            "3 cột",
+            "6 cột",
+            "8 cột (2³ = 8)",
+            "9 cột"
+          ],
+          answer: 2,
+          explanation: "Với n điều kiện nhị phân (True/False), tổng số tổ hợp điều kiện có thể xảy ra là 2^n. Với n = 3, số cột quy tắc là 2³ = 8."
+        },
+        {
+          id: "b3_18",
+          type: "single",
+          question: "Trong quản lý thay đổi yêu cầu (Requirements Change Management), bước đầu tiên ngay sau khi tiếp nhận một đề xuất thay đổi (Change Request) là gì?",
+          options: [
+            "Yêu cầu lập trình viên sửa code ngay lập tức",
+            "Ghi nhận yêu cầu thay đổi và thực hiện phân tích tác động (Impact Analysis) về phạm vi, tiến độ, chi phí, rủi ro và các yêu cầu liên quan",
+            "Xóa bỏ toàn bộ tài liệu yêu cầu cũ",
+            "Tăng gấp đôi giá trị hợp đồng ngay lập tức"
+          ],
+          answer: 1,
+          explanation: "Trước khi phê duyệt hay từ chối bất kỳ thay đổi nào, cần đánh giá đầy đủ tác động (Impact Analysis) để ban kiểm soát thay đổi (CCB) hoặc Product Owner có cơ sở quyết định."
+        }
+      ]
     };
 
-    let currentBankKey = 'bai1';
-    let lastShuffleState = false;
-    let activeQuestions = [];
-    let currentIndex = 0;
+    let currentQuestions = [];
+    let currentDeckKey = 'bai1';
+    let currentShuffle = false;
     let userAnswers = {};
-    let revealed = {};
-    let flagged = {};
-    let timerSeconds = 20 * 60;
-    let timerInterval = null;
-    let selectedChip = null;
-
-    function clone(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
+    let selectedChipText = null;
 
     function shuffleArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
+        [copy[i], copy[j]] = [copy[j], copy[i]];
       }
-      return arr;
+      return copy;
     }
 
-    function goHome() {
-      clearInterval(timerInterval);
-      document.getElementById('resultModal').classList.remove('open');
-      document.getElementById('quizView').classList.add('hidden');
-      document.getElementById('homeView').classList.remove('hidden');
-    }
+    function startQuiz(deckKey, shuffle) {
+      currentDeckKey = deckKey;
+      currentShuffle = shuffle;
+      userAnswers = {};
+      selectedChipText = null;
 
-    function startExam(bankKey, shuffle = false) {
-      currentBankKey = bankKey;
-      lastShuffleState = shuffle;
-
-      let pool = [];
-      let title = '';
-      let duration = 20 * 60;
-
-      if (bankKey === 'all') {
-        pool = clone([
-          ...examBanks.bai1.questions,
-          ...examBanks.bai2.questions,
-          ...examBanks.bai3.questions
-        ]);
-        title = 'ĐỀ TỔNG HỢP CHƯƠNG 1 + 2 + 3';
-        duration = 60 * 60;
+      let rawList = [];
+      let title = "";
+      if (deckKey === 'bai1') {
+        rawList = QUESTION_BANK.bai1;
+        title = "Bài 1: Tổng quan & Phân loại Yêu cầu";
+      } else if (deckKey === 'bai2') {
+        rawList = QUESTION_BANK.bai2;
+        title = "Bài 2: Khám phá & Thu thập Yêu cầu";
+      } else if (deckKey === 'bai3') {
+        rawList = QUESTION_BANK.bai3;
+        title = "Bài 3: Lập kế hoạch & Mô hình hóa Quy trình";
       } else {
-        pool = clone(examBanks[bankKey].questions);
-        title = examBanks[bankKey].title;
-        duration = examBanks[bankKey].duration;
+        rawList = [
+          ...QUESTION_BANK.bai1,
+          ...QUESTION_BANK.bai2,
+          ...QUESTION_BANK.bai3
+        ];
+        title = "Đề Tổng Hợp Full 3 Bài";
       }
 
       if (shuffle) {
-        shuffleArray(pool);
-        pool.forEach(q => {
-          if (q.type === 'single') {
-            const correctText = q.options[q.answer];
-            shuffleArray(q.options);
-            q.answer = q.options.indexOf(correctText);
-          } else if (q.type === 'multi') {
-            const correctTexts = q.answer.map(idx => q.options[idx]);
-            shuffleArray(q.options);
-            q.answer = correctTexts.map(txt => q.options.indexOf(txt)).sort();
-          } else if (q.type === 'dnd') {
-            shuffleArray(q.bank);
+        title += " (Trộn đề)";
+        rawList = shuffleArray(rawList);
+      }
+
+      currentQuestions = rawList.map(q => JSON.parse(JSON.stringify(q)));
+      if (shuffle) {
+        currentQuestions.forEach(q => {
+          if (q.type === 'match') {
+            q.items = shuffleArray(q.items);
           }
         });
       }
 
-      activeQuestions = pool;
-      currentIndex = 0;
-      userAnswers = {};
-      revealed = {};
-      flagged = {};
-      selectedChip = null;
+      document.getElementById('quiz-title').textContent = title;
+      document.getElementById('home-view').classList.add('hidden');
+      document.getElementById('quiz-view').classList.remove('hidden');
 
-      document.getElementById('homeView').classList.add('hidden');
-      document.getElementById('quizView').classList.remove('hidden');
-      document.getElementById('footerTitle').textContent = title;
+      renderQuestions();
+      updateStats();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-      clearInterval(timerInterval);
-      timerSeconds = duration;
-      updateTimerDisplay();
-      timerInterval = setInterval(() => {
-        timerSeconds--;
-        updateTimerDisplay();
-        if (timerSeconds <= 0) {
-          clearInterval(timerInterval);
-          submitQuiz();
+    function restartCurrentQuiz() {
+      startQuiz(currentDeckKey, currentShuffle);
+    }
+
+    function goHome() {
+      document.getElementById('quiz-view').classList.add('hidden');
+      document.getElementById('home-view').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateStats() {
+      const total = currentQuestions.length;
+      let answered = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+
+      currentQuestions.forEach((_, idx) => {
+        const state = userAnswers[idx];
+        if (state && state.submitted) {
+          answered++;
+          if (state.isCorrect) correctCount++;
+          else wrongCount++;
         }
-      }, 1000);
-
-      renderNav();
-      renderQuestion();
-    }
-
-    function updateTimerDisplay() {
-      const m = Math.floor(Math.max(0, timerSeconds) / 60).toString().padStart(2, '0');
-      const s = (Math.max(0, timerSeconds) % 60).toString().padStart(2, '0');
-      const el = document.getElementById('timerDisplay');
-      el.textContent = `${m}:${s}`;
-      el.classList.toggle('urgent', timerSeconds <= 60);
-    }
-
-    function shuffleAndRestart() {
-      document.getElementById('resultModal').classList.remove('open');
-      startExam(currentBankKey, true);
-    }
-
-    function isQuestionCorrect(q, idx) {
-      const ans = userAnswers[idx];
-      if (ans === undefined || ans === null) return false;
-      if (q.type === 'single') return ans === q.answer;
-      if (q.type === 'multi') {
-        if (!Array.isArray(ans) || ans.length !== q.answer.length) return false;
-        return [...ans].sort().join(',') === [...q.answer].sort().join(',');
-      }
-      if (q.type === 'tf') {
-        return Array.isArray(ans) && q.items.every((item, i) => ans[i] === item.correct);
-      }
-      if (q.type === 'dnd') {
-        return Array.isArray(ans) && q.slots.every((slot, i) => ans[i] === slot.correct);
-      }
-      return false;
-    }
-
-    function renderNav() {
-      const container = document.getElementById('navPills');
-      container.innerHTML = '';
-      activeQuestions.forEach((q, idx) => {
-        const btn = document.createElement('button');
-        btn.className = 'pill';
-        btn.textContent = idx + 1;
-        if (idx === currentIndex) btn.classList.add('current');
-        if (flagged[idx]) btn.classList.add('flagged');
-
-        if (revealed[idx]) {
-          btn.classList.add(isQuestionCorrect(q, idx) ? 'grade-correct' : 'grade-wrong');
-        }
-
-        btn.onclick = () => {
-          currentIndex = idx;
-          selectedChip = null;
-          renderNav();
-          renderQuestion();
-        };
-        container.appendChild(btn);
       });
 
-      document.getElementById('prevBtn').disabled = currentIndex === 0;
-      document.getElementById('nextBtn').disabled = currentIndex === activeQuestions.length - 1;
+      document.getElementById('stat-progress').textContent = `${answered}/${total} câu`;
+      document.getElementById('stat-correct').textContent = `Đúng: ${correctCount}`;
+      document.getElementById('stat-wrong').textContent = `Sai: ${wrongCount}`;
     }
 
-    function navigate(delta) {
-      const next = currentIndex + delta;
-      if (next >= 0 && next < activeQuestions.length) {
-        currentIndex = next;
-        selectedChip = null;
-        renderNav();
-        renderQuestion();
-      }
-    }
+    function renderQuestions() {
+      const container = document.getElementById('questions-container');
+      container.innerHTML = '';
 
-    function toggleFlag() {
-      flagged[currentIndex] = !flagged[currentIndex];
-      renderNav();
-    }
+      currentQuestions.forEach((q, idx) => {
+        const card = document.createElement('div');
+        card.className = 'q-card';
+        card.id = `q-card-${idx}`;
 
-    function checkCurrentQuestion() {
-      revealed[currentIndex] = true;
-      renderNav();
-      renderQuestion();
-    }
+        let typeLabel = 'Chọn 1 đáp án';
+        if (q.type === 'multi') typeLabel = 'Chọn nhiều đáp án';
+        else if (q.type === 'tf') typeLabel = 'Đúng / Sai nhiều ý';
+        else if (q.type === 'match') typeLabel = 'Kéo thả / Bấm chọn ghép nối';
 
-    function renderQuestion() {
-      const q = activeQuestions[currentIndex];
-      const container = document.getElementById('questionContainer');
-      const letters = ['A', 'B', 'C', 'D', 'E'];
-      const isRev = !!revealed[currentIndex];
-      const isOk = isRev && isQuestionCorrect(q, currentIndex);
-
-      const typeLabels = {
-        single: 'Chọn 1 đáp án đúng (Chấm ngay)',
-        multi: `Chọn nhiều đáp án đúng (${q.answer ? q.answer.length : 3} ý)`,
-        tf: `Đúng / Sai (${q.items ? q.items.length : 4} ý)`,
-        dnd: 'Kéo thả / Bấm chọn ghép nối'
-      };
-
-      let statusBadge = '';
-      if (isRev) {
-        statusBadge = isOk
-          ? `<span class="status-pill ok">✓ CHÍNH XÁC</span>`
-          : `<span class="status-pill no">✕ CHƯA ĐÚNG</span>`;
-      }
-
-      let html = `
-        <div class="q-header">
-          <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-            <span class="q-title">Câu ${currentIndex + 1} / ${activeQuestions.length}</span>
-            <span class="q-badge">${typeLabels[q.type]}</span>
-            ${statusBadge}
+        card.innerHTML = `
+          <div class="q-header">
+            <span class="q-num">Câu ${idx + 1} / ${currentQuestions.length}</span>
+            <span class="q-type-tag">${typeLabel}</span>
           </div>
-          <label class="flag-label">
-            <input type="checkbox" ${flagged[currentIndex] ? 'checked' : ''} onchange="toggleFlag()">
-            Xem lại câu này
-          </label>
-        </div>
-        <div class="q-prompt">${q.prompt}</div>
-      `;
+          <div class="q-text">${escapeHtml(q.question)}</div>
+          <div id="q-body-${idx}"></div>
+          <div class="explanation-box" id="q-exp-${idx}"></div>
+        `;
+
+        container.appendChild(card);
+        renderQuestionBody(idx);
+      });
+    }
+
+    function renderQuestionBody(idx) {
+      const q = currentQuestions[idx];
+      const bodyEl = document.getElementById(`q-body-${idx}`);
+      const state = userAnswers[idx] || {};
 
       if (q.type === 'single') {
-        const chosen = userAnswers[currentIndex];
-        html += `<div class="options-grid">`;
-        q.options.forEach((opt, i) => {
-          let cls = 'option-item';
-          if (isRev) {
-            if (i === q.answer) cls += ' correct';
-            else if (chosen === i) cls += ' wrong';
-          } else if (chosen === i) {
-            cls += ' selected';
+        const letters = ['A', 'B', 'C', 'D', 'E', 'F'];
+        const list = document.createElement('div');
+        list.className = 'options-list';
+
+        q.options.forEach((opt, optIdx) => {
+          const item = document.createElement('div');
+          item.className = 'option-item';
+          if (state.submitted) {
+            item.classList.add('locked');
+            if (optIdx === q.answer) item.classList.add('correct');
+            else if (optIdx === state.selected) item.classList.add('wrong');
           }
-          html += `
-            <div class="${cls}" onclick="selectSingle(${i})">
-              <span class="opt-letter">${letters[i]}</span>
-              <input type="radio" class="opt-input" name="q_${currentIndex}" ${chosen === i ? 'checked' : ''} ${isRev ? 'disabled' : ''}>
-              <div class="opt-text">${opt}</div>
-            </div>
+
+          item.innerHTML = `
+            <span class="option-marker">${letters[optIdx]}</span>
+            <span>${escapeHtml(opt)}</span>
           `;
-        });
-        html += `</div>`;
-      } else if (q.type === 'multi') {
-        const chosenArr = userAnswers[currentIndex] || [];
-        html += `<div class="options-grid">`;
-        q.options.forEach((opt, i) => {
-          const isChecked = chosenArr.includes(i);
-          const isRight = q.answer.includes(i);
-          let cls = 'option-item';
-          if (isRev) {
-            if (isRight) cls += ' correct';
-            else if (isChecked && !isRight) cls += ' wrong';
-          } else if (isChecked) {
-            cls += ' selected';
+
+          if (!state.submitted) {
+            item.onclick = () => handleSingleSelect(idx, optIdx);
           }
-          html += `
-            <div class="${cls}" onclick="toggleMulti(${i})">
-              <span class="opt-letter">${letters[i]}</span>
-              <input type="checkbox" class="opt-input" ${isChecked ? 'checked' : ''} ${isRev ? 'disabled' : ''}>
-              <div class="opt-text">${opt}</div>
-            </div>
-          `;
+          list.appendChild(item);
         });
-        html += `</div>`;
-        if (!isRev && chosenArr.length > 0) {
-          html += `<button class="btn btn-check" onclick="checkCurrentQuestion()">Kiểm tra đáp án câu này (${chosenArr.length} đã chọn)</button>`;
+
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(list);
+      }
+
+      else if (q.type === 'multi') {
+        const selectedSet = new Set(state.selected || []);
+        const list = document.createElement('div');
+        list.className = 'options-list';
+
+        q.options.forEach((opt, optIdx) => {
+          const item = document.createElement('div');
+          item.className = 'option-item multi';
+          if (selectedSet.has(optIdx)) item.classList.add('selected');
+
+          if (state.submitted) {
+            item.classList.add('locked');
+            const isRight = q.answer.includes(optIdx);
+            const isChosen = selectedSet.has(optIdx);
+            if (isRight && isChosen) item.classList.add('correct');
+            else if (!isRight && isChosen) item.classList.add('wrong');
+            else if (isRight && !isChosen) item.classList.add('missed');
+          }
+
+          item.innerHTML = `
+            <span class="option-marker">${selectedSet.has(optIdx) ? '✓' : ''}</span>
+            <span>${escapeHtml(opt)}</span>
+          `;
+
+          if (!state.submitted) {
+            item.onclick = () => toggleMultiSelect(idx, optIdx);
+          }
+          list.appendChild(item);
+        });
+
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(list);
+
+        if (!state.submitted) {
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'check-btn-wrap';
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.textContent = 'Kiểm tra đáp án';
+          btn.onclick = () => submitMulti(idx);
+          btnWrap.appendChild(btn);
+          bodyEl.appendChild(btnWrap);
         }
-      } else if (q.type === 'tf') {
-        const chosenArr = userAnswers[currentIndex] || [];
-        html += `<div class="tf-grid">`;
-        q.items.forEach((item, i) => {
-          const val = chosenArr[i];
-          const itemAnswered = val === true || val === false;
-          let trueCls = 'tf-btn';
-          let falseCls = 'tf-btn';
+      }
 
-          if (itemAnswered || isRev) {
-            if (item.correct === true) trueCls += ' res-correct';
-            else if (val === true) trueCls += ' res-wrong';
+      else if (q.type === 'tf') {
+        const tfValues = state.tfValues || {};
+        const table = document.createElement('div');
+        table.className = 'tf-table';
 
-            if (item.correct === false) falseCls += ' res-correct';
-            else if (val === false) falseCls += ' res-wrong';
-          }
-          html += `
-            <div class="tf-item">
-              <div class="tf-statement"><strong>${i + 1})</strong> ${item.text}</div>
-              <div class="tf-controls">
-                <button class="${trueCls}" onclick="setTF(${i}, true)" ${itemAnswered || isRev ? 'disabled' : ''}>Đúng</button>
-                <button class="${falseCls}" onclick="setTF(${i}, false)" ${itemAnswered || isRev ? 'disabled' : ''}>Sai</button>
-              </div>
-            </div>
-          `;
-        });
-        html += `</div>`;
-      } else if (q.type === 'dnd') {
-        const slotVals = userAnswers[currentIndex] || [];
-        html += `<div style="font-size:12.5px; color:var(--muted); margin-bottom:8px;">
-          💡 Kéo thả thẻ vào ô đích (hoặc bấm chọn thẻ rồi bấm ô đích) — thả đúng/sai sẽ báo màu ngay!
-        </div>`;
-        html += `<div class="dnd-bank">`;
-        q.bank.forEach((chipText) => {
-          const isUsed = slotVals.includes(chipText);
-          const isSelected = selectedChip === chipText;
-          let cls = 'dnd-chip';
-          if (isUsed) cls += ' used';
-          if (isSelected) cls += ' active-chip';
-          html += `
-            <div class="${cls}" draggable="${!isRev}"
-                 ondragstart="onDragStart(event, '${escapeQuotes(chipText)}')"
-                 onclick="selectChip('${escapeQuotes(chipText)}')">
-              ${chipText}
-            </div>
-          `;
-        });
-        html += `</div><div class="dnd-slots">`;
+        q.statements.forEach((st, stIdx) => {
+          const row = document.createElement('div');
+          row.className = 'tf-row';
+          const chosen = tfValues[stIdx];
 
-        q.slots.forEach((slot, i) => {
-          const val = slotVals[i];
-          let contentCls = 'dnd-slot-content';
-          let displayTxt = val || 'Kéo và thả đáp án vào đây';
-
-          if (val) {
-            if (val === slot.correct) {
-              contentCls += ' res-correct';
-              displayTxt = `✓ ${val}`;
-            } else {
-              contentCls += ' res-wrong';
-              displayTxt = isRev
-                ? `✕ ${val} → Đúng: ${slot.correct}`
-                : `✕ ${val} (Bấm để chọn lại)`;
-            }
-          } else if (isRev) {
-            contentCls += ' res-wrong';
-            displayTxt = `(Trống) → Đúng: ${slot.correct}`;
+          if (state.submitted) {
+            if (chosen === st.correct) row.classList.add('correct');
+            else row.classList.add('wrong');
           }
 
-          html += `
-            <div class="dnd-slot-box"
-                 ondragover="event.preventDefault()"
-                 ondrop="onDropSlot(event, ${i})"
-                 onclick="clickSlot(${i})">
-              <div class="dnd-slot-label">${slot.label}</div>
-              <div class="${contentCls}">${displayTxt}</div>
+          row.innerHTML = `
+            <div class="tf-statement"><strong>Ý ${stIdx + 1}:</strong> ${escapeHtml(st.text)}</div>
+            <div class="tf-buttons">
+              <button class="tf-btn ${chosen === true ? 'active-true' : ''}" ${state.submitted ? 'disabled' : ''} onclick="setTfValue(${idx}, ${stIdx}, true)">Đúng</button>
+              <button class="tf-btn ${chosen === false ? 'active-false' : ''}" ${state.submitted ? 'disabled' : ''} onclick="setTfValue(${idx}, ${stIdx}, false)">Sai</button>
             </div>
           `;
+          table.appendChild(row);
         });
-        html += `</div>`;
+
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(table);
+
+        if (!state.submitted) {
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'check-btn-wrap';
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.textContent = 'Kiểm tra Đúng/Sai';
+          btn.onclick = () => submitTf(idx);
+          btnWrap.appendChild(btn);
+          bodyEl.appendChild(btnWrap);
+        }
       }
 
-      if (isRev && q.explanation) {
-        const expCls = isOk ? 'explanation exp-ok' : 'explanation exp-no';
-        const titleTxt = isOk ? '✓ Chính xác!' : '✕ Chưa chính xác!';
-        html += `<div class="${expCls}"><strong>${titleTxt}</strong> ${q.explanation}</div>`;
+      else if (q.type === 'match') {
+        const assignments = state.assignments || {};
+        const usedValues = new Set(Object.values(assignments));
+
+        const poolDiv = document.createElement('div');
+        poolDiv.className = 'match-pool';
+        poolDiv.innerHTML = `<div class="match-pool-title">Danh sách thẻ (Kéo thả hoặc bấm chọn thẻ rồi bấm vào ô đích):</div>`;
+        const poolItems = document.createElement('div');
+        poolItems.className = 'pool-items';
+
+        q.items.forEach((itemText) => {
+          if (usedValues.has(itemText)) return;
+          const chip = document.createElement('div');
+          chip.className = 'draggable-chip';
+          if (selectedChipText && selectedChipText.qIdx === idx && selectedChipText.text === itemText) {
+            chip.classList.add('selected-chip');
+          }
+          chip.textContent = itemText;
+
+          if (!state.submitted) {
+            chip.draggable = true;
+            chip.ondragstart = (e) => {
+              e.dataTransfer.setData('text/plain', JSON.stringify({ qIdx: idx, text: itemText }));
+            };
+            chip.onclick = () => {
+              if (selectedChipText && selectedChipText.qIdx === idx && selectedChipText.text === itemText) {
+                selectedChipText = null;
+              } else {
+                selectedChipText = { qIdx: idx, text: itemText };
+              }
+              renderQuestionBody(idx);
+            };
+          }
+          poolItems.appendChild(chip);
+        });
+
+        if (poolItems.children.length === 0) {
+          poolItems.innerHTML = `<span style="font-size:0.85rem;color:#64748b;">Đã sử dụng hết thẻ hoặc còn thẻ gây nhiễu chưa dùng.</span>`;
+        }
+
+        poolDiv.appendChild(poolItems);
+
+        const targetsDiv = document.createElement('div');
+        targetsDiv.className = 'match-targets';
+
+        q.targets.forEach((target, tIdx) => {
+          const tBox = document.createElement('div');
+          tBox.className = 'target-box';
+
+          const assignedText = assignments[tIdx];
+          const dz = document.createElement('div');
+          dz.className = 'drop-zone';
+          if (assignedText) dz.classList.add('filled');
+
+          if (state.submitted) {
+            dz.classList.add('locked');
+            if (assignedText === target.answer) dz.classList.add('correct');
+            else dz.classList.add('wrong');
+          }
+
+          if (assignedText) {
+            dz.innerHTML = `
+              <span>${escapeHtml(assignedText)}</span>
+              ${!state.submitted ? `<button class="remove-chip-btn" title="Gỡ thẻ" onclick="removeMatchItem(event, ${idx}, ${tIdx})">×</button>` : ''}
+            `;
+          } else {
+            dz.textContent = 'Thả vào đây hoặc bấm để đặt thẻ đã chọn';
+          }
+
+          if (!state.submitted) {
+            dz.ondragover = (e) => e.preventDefault();
+            dz.ondrop = (e) => {
+              e.preventDefault();
+              try {
+                const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+                if (payload.qIdx === idx) {
+                  assignMatchItem(idx, tIdx, payload.text);
+                }
+              } catch (_) {}
+            };
+            dz.onclick = () => {
+              if (selectedChipText && selectedChipText.qIdx === idx) {
+                assignMatchItem(idx, tIdx, selectedChipText.text);
+                selectedChipText = null;
+              }
+            };
+          }
+
+          tBox.innerHTML = `<div class="target-label">${escapeHtml(target.label)}</div>`;
+          tBox.appendChild(dz);
+          targetsDiv.appendChild(tBox);
+        });
+
+        bodyEl.innerHTML = '';
+        bodyEl.appendChild(poolDiv);
+        bodyEl.appendChild(targetsDiv);
+
+        if (!state.submitted) {
+          const btnWrap = document.createElement('div');
+          btnWrap.className = 'check-btn-wrap';
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.textContent = 'Kiểm tra ghép nối';
+          btn.onclick = () => submitMatch(idx);
+          btnWrap.appendChild(btn);
+          bodyEl.appendChild(btnWrap);
+        }
+      }
+    }
+
+    function showExplanation(idx, isCorrect, extraDetail = '') {
+      const q = currentQuestions[idx];
+      const expEl = document.getElementById(`q-exp-${idx}`);
+      expEl.className = `explanation-box show ${isCorrect ? 'is-correct' : 'is-wrong'}`;
+      expEl.innerHTML = `
+        <span class="exp-status">${isCorrect ? '✓ Chính xác!' : '✗ Chưa chính xác!'}</span>
+        ${extraDetail ? `<div style="margin-bottom:0.4rem;">${extraDetail}</div>` : ''}
+        <div><strong>Giải thích:</strong> ${escapeHtml(q.explanation)}</div>
+      `;
+    }
+
+    function handleSingleSelect(idx, optIdx) {
+      const q = currentQuestions[idx];
+      const isCorrect = optIdx === q.answer;
+      userAnswers[idx] = {
+        submitted: true,
+        selected: optIdx,
+        isCorrect
+      };
+      renderQuestionBody(idx);
+      showExplanation(idx, isCorrect);
+      updateStats();
+    }
+
+    function toggleMultiSelect(idx, optIdx) {
+      const state = userAnswers[idx] || { selected: [] };
+      const set = new Set(state.selected || []);
+      if (set.has(optIdx)) set.delete(optIdx);
+      else set.add(optIdx);
+      userAnswers[idx] = { ...state, selected: Array.from(set) };
+      renderQuestionBody(idx);
+    }
+
+    function submitMulti(idx) {
+      const q = currentQuestions[idx];
+      const state = userAnswers[idx] || { selected: [] };
+      const chosen = (state.selected || []).slice().sort((a, b) => a - b);
+      if (chosen.length === 0) {
+        alert('Vui lòng chọn ít nhất 1 đáp án trước khi kiểm tra!');
+        return;
+      }
+      const correctArr = q.answer.slice().sort((a, b) => a - b);
+      const isCorrect =
+        chosen.length === correctArr.length &&
+        chosen.every((val, i) => val === correctArr[i]);
+
+      userAnswers[idx] = {
+        submitted: true,
+        selected: chosen,
+        isCorrect
+      };
+      renderQuestionBody(idx);
+      showExplanation(idx, isCorrect);
+      updateStats();
+    }
+
+    function setTfValue(idx, stIdx, val) {
+      const state = userAnswers[idx] || { tfValues: {} };
+      state.tfValues = { ...(state.tfValues || {}), [stIdx]: val };
+      userAnswers[idx] = state;
+      renderQuestionBody(idx);
+    }
+
+    function submitTf(idx) {
+      const q = currentQuestions[idx];
+      const state = userAnswers[idx] || { tfValues: {} };
+      const tfValues = state.tfValues || {};
+
+      if (Object.keys(tfValues).length < q.statements.length) {
+        alert('Vui lòng chọn Đúng hoặc Sai cho tất cả các ý!');
+        return;
       }
 
-      container.innerHTML = html;
+      const isCorrect = q.statements.every((st, i) => tfValues[i] === st.correct);
+      userAnswers[idx] = {
+        submitted: true,
+        tfValues,
+        isCorrect
+      };
+
+      const detail = q.statements
+        .map((st, i) => `• Ý ${i + 1}: <strong>${st.correct ? 'Đúng' : 'Sai'}</strong>`)
+        .join('<br>');
+
+      renderQuestionBody(idx);
+      showExplanation(idx, isCorrect, detail);
+      updateStats();
     }
 
-    function escapeQuotes(str) {
-      return str.replace(/'/g, "\\'");
-    }
-
-    function selectSingle(optIdx) {
-      if (revealed[currentIndex]) return;
-      userAnswers[currentIndex] = optIdx;
-      revealed[currentIndex] = true;
-      renderNav();
-      renderQuestion();
-    }
-
-    function toggleMulti(optIdx) {
-      if (revealed[currentIndex]) return;
-      const q = activeQuestions[currentIndex];
-      const arr = userAnswers[currentIndex] ? [...userAnswers[currentIndex]] : [];
-      const pos = arr.indexOf(optIdx);
-      if (pos >= 0) arr.splice(pos, 1);
-      else arr.push(optIdx);
-      userAnswers[currentIndex] = arr;
-
-      if (arr.length === q.answer.length) {
-        revealed[currentIndex] = true;
+    function assignMatchItem(idx, tIdx, text) {
+      const state = userAnswers[idx] || { assignments: {} };
+      const assignments = { ...(state.assignments || {}) };
+      for (const key of Object.keys(assignments)) {
+        if (assignments[key] === text) delete assignments[key];
       }
-      renderNav();
-      renderQuestion();
+      assignments[tIdx] = text;
+      userAnswers[idx] = { ...state, assignments };
+      renderQuestionBody(idx);
     }
 
-    function setTF(itemIdx, boolVal) {
-      const q = activeQuestions[currentIndex];
-      const arr = userAnswers[currentIndex] ? [...userAnswers[currentIndex]] : [];
-      if (arr[itemIdx] !== undefined && arr[itemIdx] !== null) return;
-      arr[itemIdx] = boolVal;
-      userAnswers[currentIndex] = arr;
+    function removeMatchItem(e, idx, tIdx) {
+      e.stopPropagation();
+      const state = userAnswers[idx] || { assignments: {} };
+      const assignments = { ...(state.assignments || {}) };
+      delete assignments[tIdx];
+      userAnswers[idx] = { ...state, assignments };
+      renderQuestionBody(idx);
+    }
 
-      const allDone = q.items.every((_, i) => arr[i] === true || arr[i] === false);
-      if (allDone) {
-        revealed[currentIndex] = true;
+    function submitMatch(idx) {
+      const q = currentQuestions[idx];
+      const state = userAnswers[idx] || { assignments: {} };
+      const assignments = state.assignments || {};
+
+      if (Object.keys(assignments).length < q.targets.length) {
+        alert('Vui lòng ghép đủ thẻ vào tất cả các mục trước khi kiểm tra!');
+        return;
       }
-      renderNav();
-      renderQuestion();
+
+      const isCorrect = q.targets.every((t, i) => assignments[i] === t.answer);
+      userAnswers[idx] = {
+        submitted: true,
+        assignments,
+        isCorrect
+      };
+
+      const detail = q.targets
+        .map((t) => `• <strong>${escapeHtml(t.label)}:</strong> ${escapeHtml(t.answer)}`)
+        .join('<br>');
+
+      renderQuestionBody(idx);
+      showExplanation(idx, isCorrect, detail);
+      updateStats();
     }
 
-    function selectChip(text) {
-      if (revealed[currentIndex]) return;
-      selectedChip = (selectedChip === text) ? null : text;
-      renderQuestion();
-    }
-
-    function onDragStart(e, text) {
-      if (revealed[currentIndex]) return;
-      e.dataTransfer.setData('text/plain', text);
-      selectedChip = text;
-    }
-
-    function onDropSlot(e, slotIdx) {
-      e.preventDefault();
-      if (revealed[currentIndex]) return;
-      const text = e.dataTransfer.getData('text/plain') || selectedChip;
-      if (!text) return;
-      assignSlot(slotIdx, text);
-    }
-
-    function clickSlot(slotIdx) {
-      if (revealed[currentIndex]) return;
-      const arr = userAnswers[currentIndex] ? [...userAnswers[currentIndex]] : [];
-      if (selectedChip) {
-        assignSlot(slotIdx, selectedChip);
-      } else if (arr[slotIdx]) {
-        arr[slotIdx] = null;
-        userAnswers[currentIndex] = arr;
-        renderNav();
-        renderQuestion();
-      }
-    }
-
-    function assignSlot(slotIdx, text) {
-      const q = activeQuestions[currentIndex];
-      const arr = userAnswers[currentIndex] ? [...userAnswers[currentIndex]] : [];
-      const existingIdx = arr.indexOf(text);
-      if (existingIdx >= 0) arr[existingIdx] = null;
-      arr[slotIdx] = text;
-      userAnswers[currentIndex] = arr;
-      selectedChip = null;
-
-      const allFilled = q.slots.every((_, i) => !!arr[i]);
-      if (allFilled) {
-        revealed[currentIndex] = true;
-      }
-      renderNav();
-      renderQuestion();
-    }
-
-    function submitQuiz() {
-      clearInterval(timerInterval);
-      let correct = 0;
-      activeQuestions.forEach((q, idx) => {
-        revealed[idx] = true;
-        if (isQuestionCorrect(q, idx)) correct++;
-      });
-
-      const total = activeQuestions.length;
-      const score = ((correct / total) * 10).toFixed(1);
-
-      document.getElementById('finalScore').textContent = score;
-      document.getElementById('correctCount').textContent = correct;
-      document.getElementById('wrongCount').textContent = total - correct;
-      document.getElementById('totalCount').textContent = total;
-      document.getElementById('resultModal').classList.add('open');
-
-      renderNav();
-      renderQuestion();
-    }
-
-    function closeModal() {
-      document.getElementById('resultModal').classList.remove('open');
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
     }
   </script>
 </body>
