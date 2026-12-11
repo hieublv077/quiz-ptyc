@@ -131,8 +131,8 @@
     .btn {
       border: none;
       border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      padding: 8px 14px;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
@@ -150,7 +150,7 @@
     .btn-primary {
       background: var(--primary);
       color: #ffffff;
-      flex: 1;
+      width: 100%;
     }
 
     .btn-primary:hover:not(:disabled) {
@@ -713,7 +713,7 @@
   <div class="container">
     <header>
       <h1>Quiz Ôn Tập Phân Tích &amp; Quản Lý Yêu Cầu</h1>
-      <p>Trắc nghiệm tương tác chấm điểm tức thì • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (64 câu)</p>
+      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (64 câu)</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -726,8 +726,7 @@
             <p>Khái niệm cốt lõi, quy tắc 1:10:100, phân loại yêu cầu (BR/UR/FR/NFR), FURPS+, SDLC và Prompt Engineering.</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" onclick="startQuiz('b1', false)">Làm tuần tự</button>
-            <button class="btn btn-outline" onclick="startQuiz('b1', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('b1')">Làm bài</button>
           </div>
         </div>
 
@@ -738,8 +737,7 @@
             <p>Tháp yêu cầu (NEED–FEAT–UC/SUPL), Traceability, phỏng vấn, Brainstorming, MoSCoW, Design Thinking &amp; NLP.</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" onclick="startQuiz('b2', false)">Làm tuần tự</button>
-            <button class="btn btn-outline" onclick="startQuiz('b2', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('b2')">Làm bài</button>
           </div>
         </div>
 
@@ -750,8 +748,7 @@
             <p>Kế hoạch quản lý yêu cầu (RMP), mô hình hóa quy trình nghiệp vụ BPMN 2.0, trích xuất yêu cầu và Khai phá quy trình.</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" onclick="startQuiz('b3', false)">Làm tuần tự</button>
-            <button class="btn btn-outline" onclick="startQuiz('b3', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('b3')">Làm bài</button>
           </div>
         </div>
 
@@ -762,8 +759,7 @@
             <p>Luyện tập toàn diện tất cả các dạng câu hỏi: Chọn 1 đáp án, Chọn nhiều đáp án, Đúng/Sai nhiều ý và Kéo thả ghép nối.</p>
           </div>
           <div class="deck-actions">
-            <button class="btn btn-primary" onclick="startQuiz('all', false)">Làm tuần tự</button>
-            <button class="btn btn-outline" onclick="startQuiz('all', true)">Trộn đề</button>
+            <button class="btn btn-primary" onclick="startQuiz('all')">Làm bài</button>
           </div>
         </div>
       </div>
@@ -826,7 +822,7 @@
         <div class="result-score" id="finalScoreText">0 / 0</div>
         <p id="finalPercentText" style="color: var(--muted); margin-bottom: 18px; font-size: 0.9rem;"></p>
         <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
-          <button class="btn btn-primary" onclick="restartSameQuiz()">Làm lại bộ đề này</button>
+          <button class="btn btn-primary" style="width: auto;" onclick="restartSameQuiz()">Làm lại (Trộn đề mới)</button>
           <button class="btn btn-outline" onclick="goHome()">Về trang chủ</button>
         </div>
       </div>
@@ -1771,7 +1767,6 @@
     };
 
     let currentDeck = 'b1';
-    let currentShuffle = false;
     let activeQuestions = [];
     let currentIndex = 0;
     let userState = [];
@@ -1786,19 +1781,47 @@
       return copy;
     }
 
-    function startQuiz(deck, shuffle) {
-      currentDeck = deck;
-      currentShuffle = shuffle;
-      let filtered = deck === 'all' ? [...QUESTIONS] : QUESTIONS.filter(q => q.deck === deck);
-      if (shuffle) filtered = shuffleArray(filtered);
+    function prepareShuffledQuestion(rawQ) {
+      const clone = JSON.parse(JSON.stringify(rawQ));
 
-      activeQuestions = filtered.map(q => {
-        const clone = JSON.parse(JSON.stringify(q));
-        if (clone.type === 'match' && clone.pool) {
-          clone.pool = shuffleArray(clone.pool);
-        }
-        return clone;
-      });
+      if (clone.type === 'single') {
+        const indexed = clone.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === clone.answer
+        }));
+        const shuffled = shuffleArray(indexed);
+        clone.options = shuffled.map(x => x.text);
+        clone.answer = shuffled.findIndex(x => x.isCorrect);
+      } else if (clone.type === 'multi') {
+        const indexed = clone.options.map((text, idx) => ({
+          text,
+          isCorrect: clone.answer.includes(idx)
+        }));
+        const shuffled = shuffleArray(indexed);
+        clone.options = shuffled.map(x => x.text);
+        clone.answer = shuffled
+          .map((x, idx) => (x.isCorrect ? idx : -1))
+          .filter(idx => idx !== -1);
+      } else if (clone.type === 'tf') {
+        const shuffledSt = shuffleArray(clone.statements);
+        clone.statements = shuffledSt.map((st, idx) => ({
+          text: `${idx + 1}. ${st.text.replace(/^\d+[\.\)]\s*/, '')}`,
+          answer: st.answer
+        }));
+      } else if (clone.type === 'match') {
+        if (clone.pool) clone.pool = shuffleArray(clone.pool);
+        if (clone.slots) clone.slots = shuffleArray(clone.slots);
+      }
+
+      return clone;
+    }
+
+    function startQuiz(deck) {
+      currentDeck = deck;
+      const filtered = deck === 'all' ? [...QUESTIONS] : QUESTIONS.filter(q => q.deck === deck);
+      const shuffledList = shuffleArray(filtered);
+
+      activeQuestions = shuffledList.map(prepareShuffledQuestion);
 
       userState = activeQuestions.map(q => ({
         checked: false,
@@ -1818,7 +1841,7 @@
     }
 
     function restartSameQuiz() {
-      startQuiz(currentDeck, currentShuffle);
+      startQuiz(currentDeck);
     }
 
     function goHome() {
