@@ -713,7 +713,7 @@
   <div class="container">
     <header>
       <h1>Quiz Ôn Tập Phân Tích &amp; Quản Lý Yêu Cầu</h1>
-      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (66 câu)</p>
+      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (71 câu)</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -743,9 +743,9 @@
 
         <div class="deck-card">
           <div>
-            <span class="deck-badge">BÀI 3 • 20 CÂU</span>
+            <span class="deck-badge">BÀI 3 • 25 CÂU</span>
             <h2>RMP, BPMN 2.0 &amp; Process Mining</h2>
-            <p>Kế hoạch quản lý yêu cầu (RMP), 3 cấp độ mô hình hóa BPMN 2.0, trích xuất yêu cầu và Khai phá quy trình.</p>
+            <p>Kế hoạch quản lý yêu cầu (RMP) theo SDLC, 3 cấp độ BPMN 2.0, công cụ &amp; giá trị Khai phá quy trình.</p>
           </div>
           <div class="deck-actions">
             <button class="btn btn-primary" onclick="startQuiz('b3')">Làm bài</button>
@@ -754,7 +754,7 @@
 
         <div class="deck-card full">
           <div>
-            <span class="deck-badge">ĐỀ TỔNG HỢP • 66 CÂU</span>
+            <span class="deck-badge">ĐỀ TỔNG HỢP • 71 CÂU</span>
             <h2>Full Ôn Tập Toàn Bộ 3 Bài</h2>
             <p>Luyện tập toàn diện tất cả các dạng câu hỏi: Chọn 1 đáp án, Chọn nhiều đáp án, Đúng/Sai nhiều ý và Kéo thả ghép nối.</p>
           </div>
@@ -1482,7 +1482,7 @@
         explanation: 'AI hỗ trợ mạnh mẽ việc tổng hợp, trích xuất, phân loại và phân tích quy mô lớn (A, B, C), nhưng không bao giờ được xem đầu ra của AI là sự thật tuyệt đối mà không kiểm chứng (D sai).'
       },
 
-      // ==================== BÀI 3 (20 CÂU) ====================
+      // ==================== BÀI 3 (25 CÂU) ====================
       {
         deck: 'b3',
         source: 'Bài 3 • Câu 1',
@@ -1810,6 +1810,101 @@
           }
         ],
         explanation: 'Ý 3 Sai vì Message Flow chỉ dùng để giao tiếp giữa hai Pool độc lập; các Task nằm trong cùng một Pool/Lane phải dùng Sequence Flow (đường nét liền) và để thể hiện luồng dữ liệu thì dùng Data Association với Data Object.'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 21 (Kiểm tra tuần)',
+        type: 'match',
+        prompt: 'Hãy kéo các mô tả đặc trưng ở cột bên phải thả vào đúng mô hình SDLC tương ứng (khi xây dựng và vận hành RMP):',
+        slots: [
+          {
+            id: 's1',
+            label: 'Mô hình Agile/Scrum',
+            answer: 'Quy trình tinh gọn, linh hoạt: Tối giản hóa tài liệu RMP; sử dụng Định nghĩa Sẵn sàng/Hoàn thành (DoR/DoD) và quản lý sự thay đổi trực tiếp thông qua việc tinh chỉnh danh mục sản phẩm (Product Backlog).'
+          },
+          {
+            id: 's2',
+            label: 'Mô hình Waterfall (Thác nước)',
+            answer: 'Quy trình chặt chẽ, cố định: Yêu cầu quy trình phê duyệt thay đổi (CCB) chính thức nhiều bước, bắt buộc ký duyệt (sign-off) và lưu vết lịch sử sửa đổi (audit trail) cẩn thận trước khi chuyển sang pha tiếp theo.'
+          },
+          {
+            id: 's3',
+            label: 'Mô hình DevOps',
+            answer: 'Mở rộng phạm vi RMP sang các yêu cầu vận hành (operational requirements), giám sát tự động và thu thập phản hồi người dùng liên tục qua chu trình Build - Measure - Learn.'
+          },
+          {
+            id: 's4',
+            label: 'Mô hình Hybrid (hỗn hợp)',
+            answer: 'Tách biệt phạm vi cố định (fixed scope cho phần cốt lõi) và phạm vi linh hoạt (flexible scope cho tính năng mở rộng); cần vai trò Trưởng nhóm tích hợp (Integration Lead) để đồng bộ quy trình.'
+          }
+        ],
+        pool: [
+          'Quy trình tinh gọn, linh hoạt: Tối giản hóa tài liệu RMP; sử dụng Định nghĩa Sẵn sàng/Hoàn thành (DoR/DoD) và quản lý sự thay đổi trực tiếp thông qua việc tinh chỉnh danh mục sản phẩm (Product Backlog).',
+          'Quy trình chặt chẽ, cố định: Yêu cầu quy trình phê duyệt thay đổi (CCB) chính thức nhiều bước, bắt buộc ký duyệt (sign-off) và lưu vết lịch sử sửa đổi (audit trail) cẩn thận trước khi chuyển sang pha tiếp theo.',
+          'Mở rộng phạm vi RMP sang các yêu cầu vận hành (operational requirements), giám sát tự động và thu thập phản hồi người dùng liên tục qua chu trình Build - Measure - Learn.',
+          'Tách biệt phạm vi cố định (fixed scope cho phần cốt lõi) và phạm vi linh hoạt (flexible scope cho tính năng mở rộng); cần vai trò Trưởng nhóm tích hợp (Integration Lead) để đồng bộ quy trình.'
+        ],
+        explanation: 'Agile/Scrum tối giản RMP với DoR/DoD & Backlog; Waterfall dùng CCB & sign-off chặt chẽ; DevOps mở rộng sang vận hành & Build-Measure-Learn; Hybrid tách fixed scope & flexible scope với Integration Lead.'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 22 (Kiểm tra tuần)',
+        type: 'match',
+        prompt: 'Kéo/thả thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Trong BPMN, 3 phần tử Flow Objects quan trọng nhất tạo nên \'xương sống\' của sơ đồ là: ___(1)___ (hình tròn), ___(2)___ (hình chữ nhật bo góc), và ___(3)___ (hình thoi)."',
+        slots: [
+          { id: 's1', label: 'Vị trí (1) — (hình tròn)', answer: 'Event (Sự kiện)' },
+          { id: 's2', label: 'Vị trí (2) — (hình chữ nhật bo góc)', answer: 'Activity (Hoạt động)' },
+          { id: 's3', label: 'Vị trí (3) — (hình thoi)', answer: 'Gateway (Cổng quyết định)' }
+        ],
+        pool: [
+          'Event (Sự kiện)',
+          'Activity (Hoạt động)',
+          'Gateway (Cổng quyết định)',
+          'Comment (Chú thích)'
+        ],
+        explanation: '3 Flow Objects cốt lõi tạo nên xương sống của sơ đồ BPMN là: (1) Event (hình tròn), (2) Activity (hình chữ nhật bo góc) và (3) Gateway (hình thoi). Comment thuộc nhóm Artifacts.'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 23 (Kiểm tra tuần)',
+        type: 'multi',
+        prompt: 'Trong Kỹ nghệ yêu cầu và Quản lý quy trình nghiệp vụ, đâu là các công cụ phần mềm chuyên dụng được áp dụng cho Khai phá quy trình (Process Mining)? (Chọn 3 đáp án đúng)',
+        options: [
+          'IBM Engineering Requirements Management DOORS / RequisitePro',
+          'Fluxicon Disco (Commercial / Desktop Tool)',
+          'Celonis (Commercial / Enterprise)',
+          'ProM (Academic / Open-source)'
+        ],
+        answer: [1, 2, 3],
+        explanation: '3 công cụ Process Mining chuyên dụng tiêu biểu gồm: Celonis (nền tảng thương mại doanh nghiệp hàng đầu), Fluxicon Disco (công cụ desktop trực quan) và ProM (nền tảng mã nguồn mở/học thuật). IBM DOORS / RequisitePro là công cụ quản lý yêu cầu (RM Tool), không phải Process Mining.'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 24 (Kiểm tra tuần)',
+        type: 'multi',
+        prompt: 'Trong Kỹ nghệ yêu cầu, việc ứng dụng Khai phá quy trình (Process Mining) mang lại những giá trị cốt lõi nào cho BA? (Chọn 3 đáp án ĐÚNG)',
+        options: [
+          'Thẩm định và xác thực mô hình quy trình (Requirements Validation): Sử dụng Conformance Checking để đối chiếu sơ đồ BPMN (được vẽ từ phỏng vấn) với nhật ký sự kiện (Event Logs) thực tế, giúp phát hiện các điểm sai lệch để làm rõ lại với các bên liên quan (Stakeholders).',
+          'Phân tích tâm lý và ngôn ngữ cơ thể (Behavioral & Body Language Mining): Sử dụng AI kết hợp Process Mining trong các buổi phỏng vấn trực tiếp để tự động phân tích nét mặt, cử chỉ và ánh mắt nhằm phát hiện các yêu cầu mà Stakeholder cố tình giấu giếm.',
+          'Khám phá yêu cầu chức năng ẩn (Implicit Functional Requirements): Khi kỹ thuật Conformance Checking phát hiện một tỷ lệ lớn người dùng thường xuyên thao tác "đường vòng" (workaround), đó là dấu hiệu hệ thống hiện tại đang thiếu tính năng đáp ứng nhu cầu (Need) thực tế của họ.',
+          'Phát hiện yêu cầu phi chức năng (Non-Functional Requirements): Khi kỹ thuật Process Enhancement ghi nhận một bước xử lý bị nghẽn (bottleneck) kéo dài tới 8 giây vào giờ cao điểm, đây là căn cứ định lượng để bổ sung yêu cầu về mặt Hiệu năng hệ thống (Performance Requirement).'
+        ],
+        answer: [0, 2, 3],
+        explanation: 'Process Mining phân tích Event Logs để thẩm định mô hình quy trình (A), phát hiện thao tác đường vòng gợi mở FR ẩn (C) và đo điểm nghẽn để đặt chỉ số NFR hiệu năng (D). Ý B sai vì Process Mining không phân tích nét mặt, ánh mắt hay ngôn ngữ cơ thể.'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 25 (Kiểm tra tuần)',
+        type: 'single',
+        prompt: 'Hệ thống quản lý đào tạo (TMS) ghi nhận dữ liệu: Học viên liên tục chuyển đổi qua lại giữa tab Bài thi và tab Bài học trước khi nộp bài. Hiện tượng này phản ánh bản chất vấn đề gì?',
+        options: [
+          'Học viên đang cố tình tấn công từ chối dịch vụ (DDoS) vào máy chủ hệ thống.',
+          'Hệ thống đang bị lỗi kết nối mạng khiến bài thi không tự động lưu.',
+          'Thiết kế câu hỏi hoặc chế độ thi bắt buộc học viên phải tra cứu lại tài liệu nhưng hệ thống chưa hỗ trợ giao diện học tập tối ưu.',
+          'Hệ thống tự động khóa tài khoản của học viên khi làm bài quá thời gian quy định.'
+        ],
+        answer: 2,
+        explanation: 'Hành vi chuyển tab liên tục giữa Bài thi và Bài học (ping-pong pattern) trong Event Log phản ánh trải nghiệm người dùng chưa tối ưu khi làm bài dạng tra cứu tài liệu, gợi ý yêu cầu cải tiến giao diện (ví dụ: hiển thị song song hoặc tích hợp khung tham chiếu nhanh).'
       }
     ];
 
