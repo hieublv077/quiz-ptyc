@@ -713,7 +713,7 @@
   <div class="container">
     <header>
       <h1>Quiz Ôn Tập Phân Tích &amp; Quản Lý Yêu Cầu</h1>
-      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (64 câu)</p>
+      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (66 câu)</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -743,9 +743,9 @@
 
         <div class="deck-card">
           <div>
-            <span class="deck-badge">BÀI 3 • 18 CÂU</span>
+            <span class="deck-badge">BÀI 3 • 20 CÂU</span>
             <h2>RMP, BPMN 2.0 &amp; Process Mining</h2>
-            <p>Kế hoạch quản lý yêu cầu (RMP), mô hình hóa quy trình nghiệp vụ BPMN 2.0, trích xuất yêu cầu và Khai phá quy trình.</p>
+            <p>Kế hoạch quản lý yêu cầu (RMP), 3 cấp độ mô hình hóa BPMN 2.0, trích xuất yêu cầu và Khai phá quy trình.</p>
           </div>
           <div class="deck-actions">
             <button class="btn btn-primary" onclick="startQuiz('b3')">Làm bài</button>
@@ -754,7 +754,7 @@
 
         <div class="deck-card full">
           <div>
-            <span class="deck-badge">ĐỀ TỔNG HỢP • 64 CÂU</span>
+            <span class="deck-badge">ĐỀ TỔNG HỢP • 66 CÂU</span>
             <h2>Full Ôn Tập Toàn Bộ 3 Bài</h2>
             <p>Luyện tập toàn diện tất cả các dạng câu hỏi: Chọn 1 đáp án, Chọn nhiều đáp án, Đúng/Sai nhiều ý và Kéo thả ghép nối.</p>
           </div>
@@ -1482,7 +1482,7 @@
         explanation: 'AI hỗ trợ mạnh mẽ việc tổng hợp, trích xuất, phân loại và phân tích quy mô lớn (A, B, C), nhưng không bao giờ được xem đầu ra của AI là sự thật tuyệt đối mà không kiểm chứng (D sai).'
       },
 
-      // ==================== BÀI 3 (18 CÂU) ====================
+      // ==================== BÀI 3 (20 CÂU) ====================
       {
         deck: 'b3',
         source: 'Bài 3 • Câu 1',
@@ -1715,7 +1715,7 @@
       },
       {
         deck: 'b3',
-        source: 'Bài 3 • Câu 17 (Kiểm tra tuần)',
+        source: 'Bài 3 • Câu 17',
         type: 'single',
         prompt: 'Mức mô hình hóa BPMN nào được dùng phổ biến nhất trong giai đoạn thu thập và phân tích ban đầu?',
         options: [
@@ -1729,7 +1729,7 @@
       },
       {
         deck: 'b3',
-        source: 'Bài 3 • Câu 18 (Kiểm tra tuần)',
+        source: 'Bài 3 • Câu 18',
         type: 'match',
         prompt: 'Hãy kéo các Mô tả hoạt động thực tế ở danh sách bên dưới thả vào đúng Loại Process Mining (Khai phá quy trình) tương ứng:',
         slots: [
@@ -1756,6 +1756,60 @@
           'Khám phá danh sách người dùng.'
         ],
         explanation: 'Process Discovery tự động dựng sơ đồ từ log; Conformance Checking đối chiếu thực tế với chuẩn To-Be để tìm sai lệch; Process Enhancement làm giàu mô hình bằng các chỉ số thời gian, chi phí, nút thắt.'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 19',
+        type: 'match',
+        prompt: 'Hãy kéo các Mức độ mô hình hóa BPMN 2.0 và thả vào đúng ô trống tương ứng với trong phát biểu sau:\n"Quy trình mô hình hóa BPMN 2.0 nâng cao tư duy phân tích qua 3 cấp độ:"',
+        slots: [
+          {
+            id: 's1',
+            label: 'Mức (1): Sử dụng tập ký hiệu cơ bản để truyền đạt dòng chảy công việc chung cho các bên liên quan (stakeholders) để hiểu.',
+            answer: 'Descriptive (mô tả)'
+          },
+          {
+            id: 's2',
+            label: 'Mức (2): Sử dụng chi tiết các sự kiện (Events), cổng nối (Gateways) và dữ liệu để làm rõ yêu cầu nghiệp vụ và ngoại lệ (exception handling).',
+            answer: 'Analytical (phân tích)'
+          },
+          {
+            id: 's3',
+            label: 'Mức (3): Bổ sung cấu hình kỹ thuật (data mapping, kiểu dữ liệu, script, form) giúp Workflow Engine (như Camunda) có thể chạy tự động.',
+            answer: 'Executable (thực thi)'
+          }
+        ],
+        pool: [
+          'Descriptive (mô tả)',
+          'Analytical (phân tích)',
+          'Executable (thực thi)'
+        ],
+        explanation: '3 cấp độ mô hình hóa BPMN 2.0 từ tổng quan đến kỹ thuật: (1) Descriptive (mô tả) -> (2) Analytical (phân tích) -> (3) Executable (thực thi trên Workflow Engine).'
+      },
+      {
+        deck: 'b3',
+        source: 'Bài 3 • Câu 20',
+        type: 'tf',
+        prompt: 'Các phát biểu sau về các phần tử và luồng trong sơ đồ BPMN 2.0 đúng hay sai?',
+        statements: [
+          {
+            text: '1. Khi một Parallel Gateway (Cổng song song (dấu +)) đóng vai trò chia nhánh (Diverging), tất cả các nhánh đầu ra đều được thực thi đồng thời mà không phụ thuộc vào bất kỳ điều kiện dữ liệu nào.',
+            answer: true
+          },
+          {
+            text: '2. Một sơ đồ quy trình có thể có nhiều Start Event (đường viền mảnh) đại diện cho các phương thức khởi hoạt khác nhau (ví dụ: Timer, Message, Signal...), nhưng bắt buộc phải có ít nhất một End Event (đường viền đậm) để kết thúc luồng xử lý.',
+            answer: true
+          },
+          {
+            text: '3. Trong một quy trình xử lý đơn hàng, BA có thể sử dụng Message Flow (đường nét đứt) để nối từ Task \'Tạo hóa đơn\' sang Task \'Gửi email cho khách\' nằm trong cùng Lane \'Bộ phận Kế toán\' nhằm thể hiện luồng dữ liệu.',
+            answer: false
+          },
+          {
+            text: '4. Inclusive Gateway cho phép chọn 1, nhiều hoặc tất cả các nhánh thỏa mãn điều kiện.',
+            answer: true
+          }
+        ],
+        explanation: 'Ý 3 Sai vì Message Flow chỉ dùng để giao tiếp giữa hai Pool độc lập; các Task nằm trong cùng một Pool/Lane phải dùng Sequence Flow (đường nét liền) và để thể hiện luồng dữ liệu thì dùng Data Association với Data Object.'
       }
     ];
 
