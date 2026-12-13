@@ -713,7 +713,7 @@
   <div class="container">
     <header>
       <h1>Quiz Ôn Tập Phân Tích &amp; Quản Lý Yêu Cầu</h1>
-      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2 &amp; Bài 3 (71 câu)</p>
+      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2, Bài 3 &amp; Bài 4 (86 câu)</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -752,10 +752,21 @@
           </div>
         </div>
 
+        <div class="deck-card">
+          <div>
+            <span class="deck-badge">BÀI 4 • 15 CÂU</span>
+            <h2>Phân rã Yêu cầu: FEAT, UC &amp; SUPL</h2>
+            <p>Feature Dependency, Mô hình Kano, Use Case (Actor, Summary vs Fully-Dressed), Gap Analysis &amp; AI hỗ trợ.</p>
+          </div>
+          <div class="deck-actions">
+            <button class="btn btn-primary" onclick="startQuiz('b4')">Làm bài</button>
+          </div>
+        </div>
+
         <div class="deck-card full">
           <div>
-            <span class="deck-badge">ĐỀ TỔNG HỢP • 71 CÂU</span>
-            <h2>Full Ôn Tập Toàn Bộ 3 Bài</h2>
+            <span class="deck-badge">ĐỀ TỔNG HỢP • 86 CÂU</span>
+            <h2>Full Ôn Tập Toàn Bộ 4 Bài</h2>
             <p>Luyện tập toàn diện tất cả các dạng câu hỏi: Chọn 1 đáp án, Chọn nhiều đáp án, Đúng/Sai nhiều ý và Kéo thả ghép nối.</p>
           </div>
           <div class="deck-actions">
@@ -1905,6 +1916,254 @@
         ],
         answer: 2,
         explanation: 'Hành vi chuyển tab liên tục giữa Bài thi và Bài học (ping-pong pattern) trong Event Log phản ánh trải nghiệm người dùng chưa tối ưu khi làm bài dạng tra cứu tài liệu, gợi ý yêu cầu cải tiến giao diện (ví dụ: hiển thị song song hoặc tích hợp khung tham chiếu nhanh).'
+      },
+
+      // ==================== BÀI 4 (15 CÂU) ====================
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 1',
+        type: 'single',
+        prompt: 'Trong mô hình Tháp Yêu cầu (Requirements Pyramid), tầng Tính năng Sản phẩm (Features - FEAT) đóng vai trò giải quyết câu hỏi cốt lõi nào sau đây?',
+        options: [
+          '"Doanh nghiệp cần giải quyết bài toán gì và tại sao lại đầu tư dự án này?"',
+          '"Hệ thống cần đạt được các tiêu chuẩn kỹ thuật về hiệu năng và bảo mật như thế nào?"',
+          '"Hệ thống phải thực hiện từng bước chi tiết ra sao để hoàn thành tác vụ?"',
+          '"Hệ thống cần cung cấp những khả năng / dịch vụ gì để đáp ứng nhu cầu đó?"'
+        ],
+        answer: 3,
+        explanation: 'Tầng NEED trả lời "Tại sao cần hệ thống?", còn tầng FEAT (Tính năng sản phẩm) trả lời câu hỏi: "Hệ thống cần cung cấp những khả năng / dịch vụ gì để đáp ứng nhu cầu đó?".'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 2',
+        type: 'single',
+        prompt: 'Trong Feature Dependency Mapping, "A không thể hoạt động nếu B chưa hoàn thành" thuộc loại phụ thuộc nào?',
+        options: [
+          'Data Dependency',
+          'Hard Dependency',
+          'Optional Dependence',
+          'Soft Dependency'
+        ],
+        answer: 1,
+        explanation: 'Hard Dependency (phụ thuộc cứng/bắt buộc) xảy ra khi tính năng A không thể vận hành hoặc triển khai nếu tính năng B chưa hoàn thành trước đó.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 3',
+        type: 'match',
+        prompt: 'Kéo/thả để điền thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Kano Model chia tính năng thành 5 loại: Basic - đương nhiên phải có, Performance - ___(1)___, Delighter - ___(2)___, Indifferent - không khác biệt, và Reverse - ___(3)___."',
+        slots: [
+          { id: 's1', label: 'Performance — (1)', answer: 'đầu tư tỉ lệ thuận với hài lòng' },
+          { id: 's2', label: 'Delighter — (2)', answer: 'người dùng không đòi hỏi nhưng có sẽ rất thích' },
+          { id: 's3', label: 'Reverse — (3)', answer: 'càng có càng khó chịu, cần tránh' }
+        ],
+        pool: [
+          'đầu tư tỉ lệ thuận với hài lòng',
+          'người dùng không đòi hỏi nhưng có sẽ rất thích',
+          'càng có càng khó chịu, cần tránh',
+          'bắt buộc phải có theo quy định pháp luật'
+        ],
+        explanation: 'Trong mô hình Kano: Performance (một chiều) có mức độ hài lòng tỉ lệ thuận với mức đầu tư; Delighter (hấp dẫn) tạo bất ngờ thích thú dù khách hàng không yêu cầu trước; Reverse (ngược) gây khó chịu nếu thêm vào.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 4',
+        type: 'single',
+        prompt: 'Actor chính (Primary Actor) trong Use Case là gì?',
+        options: [
+          'Người/vai trò khởi động UC để đạt được mục tiêu',
+          'Hệ thống bên ngoài được hệ thống hiện thời gọi đến',
+          'Người kiểm thử UC',
+          'Người/vai trò tham gia hỗ trợ hệ thống hoàn thành UC'
+        ],
+        answer: 0,
+        explanation: 'Primary Actor (Actor chính) là người dùng hoặc hệ thống bên ngoài chủ động khởi phát Use Case để đạt được một mục tiêu giá trị cụ thể. Actor phụ (Secondary Actor) mới là đối tượng được hệ thống gọi đến để hỗ trợ.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 5',
+        type: 'single',
+        prompt: 'Fully-Dressed UC khác Summary UC ở điểm nào?',
+        options: [
+          'Có thêm đầy đủ các luồng sự kiện: Main Flow, Alternative Flows, Exception Flows',
+          'Có thêm ngày tạo và người tạo',
+          'Có thêm tên UC và Actor',
+          'Có thêm mức ưu tiên MoSCoW'
+        ],
+        answer: 0,
+        explanation: 'Summary (Brief) UC chỉ mô tả tóm tắt ngắn gọn mục tiêu trong vài câu, trong khi Fully-Dressed UC đặc tả chi tiết đầy đủ các thành phần như Preconditions, Postconditions, Main Flow, Alternative Flows và Exception Flows.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 6',
+        type: 'single',
+        prompt: 'SUPL (Supplementary Requirements) thường được phân loại theo mô hình nào?',
+        options: [
+          'MoSCoW',
+          'FURPS+',
+          'INVEST',
+          'SMART'
+        ],
+        answer: 1,
+        explanation: 'SUPL (Yêu cầu bổ sung / Yêu cầu phi chức năng) thường được phân loại và kiểm tra độ phủ theo mô hình FURPS+ (Usability, Reliability, Performance, Supportability và các ràng buộc "+").'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 7',
+        type: 'single',
+        prompt: 'Forward Gap Analysis trả lời câu hỏi gì?',
+        options: [
+          'Nhóm stakeholder nào chưa có UC phục vụ?',
+          'Mỗi NEED đã được phân rã thành ít nhất một FEAT chưa?',
+          'Loại FURPS+ nào chưa có SUPL?',
+          'Mỗi UC có truy vết ngược được về NEED không?'
+        ],
+        answer: 1,
+        explanation: 'Forward Gap Analysis (Phân tích lỗ hổng xuôi) kiểm tra từ trên xuống trong Tháp yêu cầu: mỗi NEED đã được phân rã thành ít nhất một FEAT chưa, và mỗi FEAT đã có đủ UC/SUPL chưa.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 8',
+        type: 'single',
+        prompt: 'Trong Kano Model, tính năng "Gợi ý lộ trình môn học bằng AI" cho TMS thuộc loại nào?',
+        options: [
+          'Indifferent',
+          'Performance (One-dimensional)',
+          'Delighter (Attractive)',
+          'Basic (Must-be)'
+        ],
+        answer: 2,
+        explanation: '"Gợi ý lộ trình môn học bằng AI" là tính năng thông minh mang lại giá trị vượt kỳ vọng — sinh viên không bắt buộc phải có mới đăng ký học được, nhưng nếu có sẽ tạo sự thích thú và khác biệt lớn (Delighter / Attractive).'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 9',
+        type: 'match',
+        prompt: 'Hãy kéo "Hướng phân tích lỗ hổng" và thả vào đúng "Rủi ro/Lỗ hổng" thực tế của dự án:',
+        slots: [
+          {
+            id: 's1',
+            label: 'Một nhóm người dùng bị bỏ sót, dẫn đến hệ thống xây xong nhưng thiếu hẳn nhóm chức năng phục vụ Ban kế toán.',
+            answer: 'Stakeholder Coverage Analysis: Phân tích Độ phủ Stakeholder: Stakeholder → Requirement'
+          },
+          {
+            id: 's2',
+            label: 'Yêu cầu của khách hàng bị bỏ sót, không được chuyển hóa thành Use Case hay mã nguồn trong quá trình phát triển.',
+            answer: 'Forward Traceability: Truy vết xuôi: Requirement → Use Case/Code/Test Case'
+          },
+          {
+            id: 's3',
+            label: 'Bỏ sót Yêu cầu Phi chức năng (NFR Gap), khiến hệ thống tuy chạy đúng logic nhưng bị sập mạng khi có 1.000 người dùng truy cập cùng lúc.',
+            answer: 'FURPS+ / NFR Coverage Analysis: Phân tích độ phủ yêu cầu phi chức năng'
+          },
+          {
+            id: 's4',
+            label: 'Lập trình viên tự ý thêm tính năng dư thừa mà không xuất phát từ bất kỳ Yêu cầu Kinh doanh (BR) nào của khách hàng.',
+            answer: 'Backward Traceability: Truy vết ngược: Code/Use Case → Requirement'
+          }
+        ],
+        pool: [
+          'Stakeholder Coverage Analysis: Phân tích Độ phủ Stakeholder: Stakeholder → Requirement',
+          'Forward Traceability: Truy vết xuôi: Requirement → Use Case/Code/Test Case',
+          'FURPS+ / NFR Coverage Analysis: Phân tích độ phủ yêu cầu phi chức năng',
+          'Backward Traceability: Truy vết ngược: Code/Use Case → Requirement'
+        ],
+        explanation: 'Thiếu chức năng cho một nhóm người dùng -> Stakeholder Coverage; Sót yêu cầu không làm -> Forward Traceability; Thiếu NFR chịu tải -> FURPS+/NFR Coverage; Code thừa/Gold plating -> Backward Traceability.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 10',
+        type: 'tf',
+        prompt: 'Các phát biểu sau về Traceability và Gap Analysis đúng hay sai?',
+        statements: [
+          { text: '1. Backward traceability kiểm tra mỗi NEED đã có FEAT chưa.', answer: false },
+          { text: '2. Traceability matrix giúp trả lời câu hỏi "UC này phục vụ NEED nào?"', answer: true },
+          { text: '3. Traceability là việc "làm một lần rồi để đấy", không cần duy trì liên tục để tiết kiệm thời gian và công sức, vì chúng khá ổn định.', answer: false },
+          { text: '4. FURPS+ Gap Analysis phát hiện loại yêu cầu phi chức năng nào chưa có SUPL.', answer: true }
+        ],
+        explanation: 'Ý 1 Sai vì kiểm tra từ NEED xuống FEAT là Forward traceability (Backward kiểm tra ngược từ UC/Code về NEED). Ý 3 Sai vì Traceability Matrix phải được cập nhật liên tục mỗi khi có thay đổi yêu cầu.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 11',
+        type: 'single',
+        prompt: 'Kỹ thuật Chain-of-Thought prompting yêu cầu AI phân rã UC có đặc điểm gì?',
+        options: [
+          'Cung cấp 2–3 ví dụ mẫu trước khi yêu cầu',
+          'Yêu cầu LLM suy nghĩ từng bước trước khi đưa ra kết luận',
+          'Gán vai trò cụ thể cho LLM',
+          'Đặt ràng buộc về độ dài và định dạng của prompt'
+        ],
+        answer: 1,
+        explanation: 'Chain-of-Thought (CoT) prompting hướng dẫn LLM suy luận tuần tự từng bước một (step-by-step reasoning: xác định Actor -> mục tiêu -> luồng chính -> ngoại lệ) giúp phân rã Use Case logic và đầy đủ hơn.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 12',
+        type: 'single',
+        prompt: 'Kỹ thuật Multi-Perspective Review trong AI-assisted gap detection là gì?',
+        options: [
+          'Yêu cầu LLM review từ nhiều góc nhìn khác nhau (Sinh viên, Bảo mật, Vận hành)',
+          'Dùng LLM để tự động sửa lỗi',
+          'Dùng nhiều LLM review cùng một danh sách UC/SUPL',
+          'Dùng một LLM review nhiều lần'
+        ],
+        answer: 0,
+        explanation: 'Multi-Perspective Review là kỹ thuật yêu cầu LLM đóng vai các góc nhìn chuyên môn/người dùng khác nhau (người dùng cuối, chuyên gia bảo mật, kỹ sư vận hành, kiểm thử viên...) để rà soát phát hiện lỗ hổng yêu cầu.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 13',
+        type: 'match',
+        prompt: 'Kéo/thả thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"4 ứng dụng chính của AI trong phân tích yêu cầu chi tiết: (1) ___(1)___, (2) ___(2)___, (3) ___(3)___, (4) ___(4)___."',
+        slots: [
+          { id: 's1', label: 'Ứng dụng (1)', answer: 'Brainstorm FEAT từ NEED' },
+          { id: 's2', label: 'Ứng dụng (2)', answer: 'Sinh UC từ FEAT (Summary + Fully-Dressed)' },
+          { id: 's3', label: 'Ứng dụng (3)', answer: 'Phát hiện UC/SUPL bị thiếu (Gap Detection)' },
+          { id: 's4', label: 'Ứng dụng (4)', answer: 'Phân loại SUPL theo FURPS+' }
+        ],
+        pool: [
+          'Brainstorm FEAT từ NEED',
+          'Sinh UC từ FEAT (Summary + Fully-Dressed)',
+          'Phát hiện UC/SUPL bị thiếu (Gap Detection)',
+          'Phân loại SUPL theo FURPS+'
+        ],
+        explanation: '4 ứng dụng cốt lõi của AI trong phân tích yêu cầu chi tiết theo trình tự Tháp yêu cầu: (1) Brainstorm FEAT từ NEED -> (2) Sinh UC từ FEAT -> (3) Gap Detection -> (4) Phân loại SUPL theo FURPS+.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 14',
+        type: 'match',
+        prompt: 'Kéo/thả để ghép "Câu hỏi gợi ý xác định SUPL" với loại FURPS+ tương ứng:',
+        slots: [
+          { id: 's1', label: 'Reliability (R)', answer: 'Uptime? Khả năng phục hồi sau sự cố?' },
+          { id: 's2', label: 'Usability (U)', answer: 'Người dùng mới mất bao lâu để học cách sử dụng hệ thống?' },
+          { id: 's3', label: 'Performance (P)', answer: 'Thời gian phản hồi? Số user truy cập đồng thời?' },
+          { id: 's4', label: 'Supportability (S)', answer: 'Khả năng bảo trì, mở rộng, cấu hình?' },
+          { id: 's5', label: 'Interface (+)', answer: 'Giao tiếp với hệ thống ngoài qua giao thức gì?' }
+        ],
+        pool: [
+          'Uptime? Khả năng phục hồi sau sự cố?',
+          'Người dùng mới mất bao lâu để học cách sử dụng hệ thống?',
+          'Thời gian phản hồi? Số user truy cập đồng thời?',
+          'Khả năng bảo trì, mở rộng, cấu hình?',
+          'Giao tiếp với hệ thống ngoài qua giao thức gì?'
+        ],
+        explanation: 'Reliability gắn với độ tin cậy/uptime/phục hồi; Usability gắn với tính dễ học/dễ dùng; Performance gắn với tốc độ/tải đồng thời; Supportability gắn với bảo trì/mở rộng; Interface (+) gắn với giao tiếp hệ thống ngoài.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 15',
+        type: 'multi',
+        prompt: 'LLM có thể hỗ trợ những tình huống nào dưới đây? (Chọn 3 đáp án đúng)',
+        options: [
+          'Bạn có 30 SUPL được viết dưới dạng văn bản tự do. Phân loại thủ công từng SUPL vào 9 loại FURPS+ là công việc tốn thời gian và dễ sai. LLM có thể làm việc này trong vài giây với độ chính xác cao.',
+          'Dự án bị cắt 30% ngân sách, buộc phải loại bỏ các tính năng để kịp deadline ra mắt thị trường. LLM có thể ra quyết định và tự động chốt Phạm vi dự án dựa trên Ngân sách & Nguồn lực thực tế (thực trạng năng lực đội ngũ: dev yếu hay mạnh, văn hóa doanh nghiệp, tình hình tài chính thực sự hay chiến lược cạnh tranh sống còn của công ty).',
+          'Từ một FEAT (vd: "Đăng ký môn học trực tuyến"), bạn cần xác định các UC – ai làm gì, trình tự ra sao, có những exception flow nào. Đây là công việc tốn thời gian nhất trong phân rã yêu cầu. LLM có thể tạo ra bản nháp UC có cấu trúc từ mô tả FEAT.',
+          'Sau khi đã có danh sách UC và SUPL, câu hỏi quan trọng nhất là: "Có gì bị thiếu không?" Đây là lúc AI có thể đóng vai trò "người phản biện" (devil\'s advocate) – cố tình tìm những gì bạn đã bỏ lỡ.'
+        ],
+        answer: [0, 2, 3],
+        explanation: 'LLM hỗ trợ rất tốt việc phân loại SUPL theo FURPS+ (A), sinh bản nháp UC có cấu trúc từ FEAT (C) và phản biện rà soát lỗ hổng UC/SUPL (D). Đáp án B sai vì việc ra quyết định cắt giảm phạm vi theo ngân sách, năng lực nội bộ và chiến lược sống còn thuộc trách nhiệm của con người (PO/PM/Stakeholders), AI không thể tự quyết định thay.'
       }
     ];
 
@@ -1912,7 +2171,8 @@
       b1: 'Bài 1: Tổng quan RE & AI',
       b2: 'Bài 2: Thu thập Yêu cầu (Elicitation)',
       b3: 'Bài 3: RMP, BPMN 2.0 & Process Mining',
-      all: 'Đề Tổng Hợp Full 3 Bài'
+      b4: 'Bài 4: Phân rã Yêu cầu (FEAT, UC & SUPL)',
+      all: 'Đề Tổng Hợp Full 4 Bài'
     };
 
     let currentDeck = 'b1';
@@ -2363,7 +2623,7 @@
       document.getElementById('resultView').classList.remove('hidden');
       document.getElementById('finalScoreText').textContent = `${correct} / ${total}`;
       document.getElementById('finalPercentText').textContent = `Tỷ lệ chính xác: ${pct}% — ${
-        pct >= 80 ? 'Xuất sắc! Bạn đã nắm rất vững kiến thức.' : pct >= 50 ? 'Khá tốt! Hãy ôn lại các câu sai nhé.' : 'Cần ôn tập thêm lý thuyết trong 3 bài.'
+        pct >= 80 ? 'Xuất sắc! Bạn đã nắm rất vững kiến thức.' : pct >= 50 ? 'Khá tốt! Hãy ôn lại các câu sai nhé.' : 'Cần ôn tập thêm lý thuyết trong 4 bài.'
       }`;
     }
   </script>
