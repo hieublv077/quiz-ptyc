@@ -713,7 +713,7 @@
   <div class="container">
     <header>
       <h1>Quiz Ôn Tập Phân Tích &amp; Quản Lý Yêu Cầu</h1>
-      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2, Bài 3 &amp; Bài 4 (86 câu)</p>
+      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2, Bài 3 &amp; Bài 4 (89 câu)</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -754,9 +754,9 @@
 
         <div class="deck-card">
           <div>
-            <span class="deck-badge">BÀI 4 • 15 CÂU</span>
+            <span class="deck-badge">BÀI 4 • 18 CÂU</span>
             <h2>Phân rã Yêu cầu: FEAT, UC &amp; SUPL</h2>
-            <p>Feature Dependency, Mô hình Kano, Use Case (Actor, Summary vs Fully-Dressed), Gap Analysis &amp; AI hỗ trợ.</p>
+            <p>Feature Tree, Dependency, Mô hình Kano, Use Case (Actor, Exception Flow), Gap Analysis &amp; AI Prompting.</p>
           </div>
           <div class="deck-actions">
             <button class="btn btn-primary" onclick="startQuiz('b4')">Làm bài</button>
@@ -765,7 +765,7 @@
 
         <div class="deck-card full">
           <div>
-            <span class="deck-badge">ĐỀ TỔNG HỢP • 86 CÂU</span>
+            <span class="deck-badge">ĐỀ TỔNG HỢP • 89 CÂU</span>
             <h2>Full Ôn Tập Toàn Bộ 4 Bài</h2>
             <p>Luyện tập toàn diện tất cả các dạng câu hỏi: Chọn 1 đáp án, Chọn nhiều đáp án, Đúng/Sai nhiều ý và Kéo thả ghép nối.</p>
           </div>
@@ -1918,7 +1918,7 @@
         explanation: 'Hành vi chuyển tab liên tục giữa Bài thi và Bài học (ping-pong pattern) trong Event Log phản ánh trải nghiệm người dùng chưa tối ưu khi làm bài dạng tra cứu tài liệu, gợi ý yêu cầu cải tiến giao diện (ví dụ: hiển thị song song hoặc tích hợp khung tham chiếu nhanh).'
       },
 
-      // ==================== BÀI 4 (15 CÂU) ====================
+      // ==================== BÀI 4 (18 CÂU) ====================
       {
         deck: 'b4',
         source: 'Bài 4 • Câu 1',
@@ -2164,6 +2164,69 @@
         ],
         answer: [0, 2, 3],
         explanation: 'LLM hỗ trợ rất tốt việc phân loại SUPL theo FURPS+ (A), sinh bản nháp UC có cấu trúc từ FEAT (C) và phản biện rà soát lỗ hổng UC/SUPL (D). Đáp án B sai vì việc ra quyết định cắt giảm phạm vi theo ngân sách, năng lực nội bộ và chiến lược sống còn thuộc trách nhiệm của con người (PO/PM/Stakeholders), AI không thể tự quyết định thay.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 16',
+        type: 'single',
+        prompt: 'Theo chuẩn kỹ thuật phân rã yêu cầu, mô hình Cây tính năng (Feature Tree) tiêu chuẩn thường được cấu trúc thành 3 tầng từ trên xuống dưới. Tên gọi đúng của 3 tầng này là gì?',
+        options: [
+          'Tầng Nghiệp vụ (Business) => Tầng Người dùng (User) => Tầng Kỹ thuật (Technical).',
+          'Tầng Yêu cầu (Requirement) => Tầng Thiết kế (Design) => Tầng Kiểm thử (Test Case).',
+          'Tầng Epics => Tầng User Story => Tầng Task.',
+          'Tầng Nhu cầu nghiệp vụ (Business) => Tầng Tính năng (L2: Feature) => Tầng Tính năng con (L3: Sub-feature).'
+        ],
+        answer: 3,
+        explanation: 'Cây tính năng (Feature Tree) phân rã phạm vi chức năng từ trên xuống gồm 3 tầng: L1: Tầng Nhu cầu nghiệp vụ / Nhóm chức năng gốc (Business) -> L2: Tầng Tính năng (Feature) -> L3: Tầng Tính năng con (Sub-feature).'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 17',
+        type: 'single',
+        prompt: 'Exception Flow trong Fully-Dressed UC mô tả điều gì?',
+        options: [
+          'Điều kiện phải đúng trước khi UC bắt đầu',
+          'Các biến thể của luồng chính nhưng vẫn đạt được mục tiêu',
+          'Các yêu cầu phi chức năng gắn với UC',
+          'Các tình huống không đạt được mục tiêu và cách xử lý tình huống'
+        ],
+        answer: 3,
+        explanation: 'Trong đặc tả Use Case đầy đủ (Fully-Dressed UC): Main Flow là luồng chuẩn đạt mục tiêu; Alternative Flow là các nhánh rẽ khác nhưng vẫn đạt mục tiêu; còn Exception Flow mô tả các tình huống lỗi/ngoại lệ không đạt được mục tiêu và cách hệ thống xử lý/khôi phục.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 18',
+        type: 'match',
+        prompt: 'Trong Kỹ nghệ yêu cầu hỗ trợ bởi AI (AI-Assisted RE), hãy kéo các Kỹ thuật Prompting thả vào đúng Bài toán phân tích yêu cầu tương ứng:',
+        slots: [
+          {
+            id: 's1',
+            label: 'Phân loại Yêu cầu Phi chức năng theo chuẩn FURPS+: Yêu cầu AI phân loại danh sách câu hỏi phi chức năng và bắt buộc trả về đúng cấu trúc dữ liệu mảng JSON để nạp thẳng vào ma trận kiểm thử tự động.',
+            answer: 'Structured Output Prompting (JSON + Constraint) - Ràng buộc định dạng đầu ra có cấu trúc'
+          },
+          {
+            id: 's2',
+            label: 'Khám phá Tính năng (FEAT) từ Nhu cầu (NEED): Yêu cầu AI đóng vai Chuyên gia giải pháp đề xuất các FEAT giải quyết triệt để NEED, đồng thời KHÔNG được đề xuất tên công nghệ/ngôn ngữ lập trình cụ thể.',
+            answer: 'Role-based Prompting, kết hợp Negative Constraint - Gán vai trò + Giới hạn cấm'
+          },
+          {
+            id: 's3',
+            label: 'Phát hiện Lỗ hổng / Bỏ sót Yêu cầu (Gap Analysis): Yêu cầu AI đóng nhiều vai trò khác nhau (End-user, Security Admin, Auditor, Tester) cùng review tài liệu để chỉ ra các điểm mâu thuẫn hoặc yêu cầu bị bỏ sót.',
+            answer: 'Multi-Perspective - Phân tích đa góc nhìn/đa vai trò'
+          },
+          {
+            id: 's4',
+            label: 'Sinh Kịch bản Use Case chi tiết từ FEAT: Yêu cầu AI phân tích từng bước logic (Pre-condition -> Basic Flow -> Alternative Flow -> Post-condition) để tránh bỏ sót các trường hợp ngoại lệ.',
+            answer: 'Chain-of-Thought (Lập luận suy nghĩ theo từng bước)'
+          }
+        ],
+        pool: [
+          'Structured Output Prompting (JSON + Constraint) - Ràng buộc định dạng đầu ra có cấu trúc',
+          'Role-based Prompting, kết hợp Negative Constraint - Gán vai trò + Giới hạn cấm',
+          'Multi-Perspective - Phân tích đa góc nhìn/đa vai trò',
+          'Chain-of-Thought (Lập luận suy nghĩ theo từng bước)'
+        ],
+        explanation: 'Ép định dạng JSON -> Structured Output Prompting; Đóng vai Chuyên gia + Cấm nêu công nghệ -> Role-based + Negative Constraint; Đóng nhiều vai trò rà soát -> Multi-Perspective; Phân tích tuần tự từng bước logic -> Chain-of-Thought.'
       }
     ];
 
