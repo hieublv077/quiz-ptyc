@@ -713,7 +713,7 @@
   <div class="container">
     <header>
       <h1>Quiz Ôn Tập Phân Tích &amp; Quản Lý Yêu Cầu</h1>
-      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2, Bài 3 &amp; Bài 4 (89 câu)</p>
+      <p>Trắc nghiệm tương tác tự động trộn câu hỏi &amp; đáp án • Tổng hợp Bài 1, Bài 2, Bài 3 &amp; Bài 4 (96 câu)</p>
     </header>
 
     <!-- HOME VIEW -->
@@ -754,9 +754,9 @@
 
         <div class="deck-card">
           <div>
-            <span class="deck-badge">BÀI 4 • 18 CÂU</span>
+            <span class="deck-badge">BÀI 4 • 25 CÂU</span>
             <h2>Phân rã Yêu cầu: FEAT, UC &amp; SUPL</h2>
-            <p>Feature Tree, Dependency, Mô hình Kano, Use Case (Actor, Exception Flow), Gap Analysis &amp; AI Prompting.</p>
+            <p>Feature Tree, Dependency, Mô hình Kano, Use Case (Actor, Fully-Dressed), SUPL/FURPS+, Gap Analysis &amp; AI Prompting.</p>
           </div>
           <div class="deck-actions">
             <button class="btn btn-primary" onclick="startQuiz('b4')">Làm bài</button>
@@ -765,7 +765,7 @@
 
         <div class="deck-card full">
           <div>
-            <span class="deck-badge">ĐỀ TỔNG HỢP • 89 CÂU</span>
+            <span class="deck-badge">ĐỀ TỔNG HỢP • 96 CÂU</span>
             <h2>Full Ôn Tập Toàn Bộ 4 Bài</h2>
             <p>Luyện tập toàn diện tất cả các dạng câu hỏi: Chọn 1 đáp án, Chọn nhiều đáp án, Đúng/Sai nhiều ý và Kéo thả ghép nối.</p>
           </div>
@@ -1918,7 +1918,7 @@
         explanation: 'Hành vi chuyển tab liên tục giữa Bài thi và Bài học (ping-pong pattern) trong Event Log phản ánh trải nghiệm người dùng chưa tối ưu khi làm bài dạng tra cứu tài liệu, gợi ý yêu cầu cải tiến giao diện (ví dụ: hiển thị song song hoặc tích hợp khung tham chiếu nhanh).'
       },
 
-      // ==================== BÀI 4 (18 CÂU) ====================
+      // ==================== BÀI 4 (25 CÂU) ====================
       {
         deck: 'b4',
         source: 'Bài 4 • Câu 1',
@@ -2227,6 +2227,108 @@
           'Chain-of-Thought (Lập luận suy nghĩ theo từng bước)'
         ],
         explanation: 'Ép định dạng JSON -> Structured Output Prompting; Đóng vai Chuyên gia + Cấm nêu công nghệ -> Role-based + Negative Constraint; Đóng nhiều vai trò rà soát -> Multi-Perspective; Phân tích tuần tự từng bước logic -> Chain-of-Thought.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 19',
+        type: 'single',
+        prompt: 'Khi dùng AI hỗ trợ phân tích yêu cầu chi tiết, điều gì KHÔNG đúng?',
+        options: [
+          'AI giúp tiết kiệm thời gian và tăng độ phủ',
+          'Cần áp dụng nhiều kỹ thuật prompting khác nhau cho từng bước',
+          'Kết quả từ AI luôn chính xác và có thể dùng trực tiếp làm SRS',
+          'Con người vẫn chịu trách nhiệm review, validate và quyết định cuối cùng'
+        ],
+        answer: 2,
+        explanation: 'Kết quả từ AI chỉ là bản nháp hỗ trợ, có thể chứa ảo giác (hallucination) hoặc thiếu quy định nghiệp vụ đặc thù, nên không bao giờ được dùng trực tiếp làm SRS mà không qua review và thẩm định của con người.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 20',
+        type: 'match',
+        prompt: 'Kéo/thả để điền thông tin thích hợp vào các chỗ trống trong phát biểu sau:\n"Một Fully-Dressed UC gồm các phần chính: Header (ID, Tên, Actor, FEAT liên kết), ___(1)___, ___(2)___, Main Flow, Alternative Flows, và ___(3)___."',
+        slots: [
+          { id: 's1', label: 'Vị trí (1)', answer: 'Preconditions' },
+          { id: 's2', label: 'Vị trí (2)', answer: 'Postconditions' },
+          { id: 's3', label: 'Vị trí (3)', answer: 'Exception Flows' }
+        ],
+        pool: [
+          'Preconditions',
+          'Postconditions',
+          'Exception Flows',
+          'Budget',
+          'Code'
+        ],
+        explanation: 'Cấu trúc chuẩn của một Fully-Dressed UC gồm: Header, Preconditions (điều kiện tiên quyết), Postconditions (hậu điều kiện), Main Flow, Alternative Flows và Exception Flows.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 21',
+        type: 'single',
+        prompt: 'Theo cấu trúc tiêu chuẩn của một tài liệu đặc tả Ca sử dụng đầy đủ (Fully-Dressed Use Case), thành phần nào sau đây KHÔNG nằm trong định dạng chuẩn?',
+        options: [
+          'Luồng ngoại lệ (Exception Flows)',
+          'Mã nguồn cài đặt thuật toán (Source Code Implementation)',
+          'Điều kiện tiên quyết (Pre-conditions)',
+          'Luồng sự kiện chính (Main Success Scenario)'
+        ],
+        answer: 1,
+        explanation: 'Đặc tả Use Case tập trung mô tả hành vi tương tác giữa Actor và Hệ thống (What), hoàn toàn không chứa mã nguồn cài đặt thuật toán chi tiết (thuộc pha lập trình/Implementation).'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 22',
+        type: 'single',
+        prompt: 'Yêu cầu: "Hệ thống phải đạt độ sẵn sàng (uptime) 99.9% trong mùa đăng ký môn học" thuộc loại FURPS+ nào?',
+        options: [
+          'Functionality (F)',
+          'Performance (P)',
+          'Reliability (R)',
+          'Usability (U)'
+        ],
+        answer: 2,
+        explanation: 'Độ sẵn sàng (uptime 99.9%), khả năng chịu lỗi và phục hồi sau sự cố thuộc nhóm Reliability (Độ tin cậy) trong mô hình FURPS+.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 23',
+        type: 'single',
+        prompt: 'Kỹ thuật ưu tiên tính năng theo mô hình Kano (Kano Model) đánh giá tính năng dựa trên 2 trục nào?',
+        options: [
+          'Rủi ro dự án và Thời gian hoàn thành',
+          'Chi phí phát triển và Lợi nhuận mang lại',
+          'Mức độ đáp ứng của tính năng và Mức độ hài lòng của người dùng',
+          'Độ phức tạp kỹ thuật và Số lượng người dùng'
+        ],
+        answer: 2,
+        explanation: 'Mô hình Kano biểu diễn các tính năng trên hệ tọa độ gồm 2 trục: Trục hoành là Mức độ đáp ứng/thực hiện của tính năng (Implementation/Functionality) và Trục tung là Mức độ hài lòng của người dùng (Customer Satisfaction).'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 24',
+        type: 'tf',
+        prompt: 'Các phát biểu sau về mô hình Use Case và Yêu cầu bổ sung (SUPL) đúng hay sai?',
+        statements: [
+          { text: '1. Một Use Case luôn phải có ít nhất một Primary Actor (Actor chính).', answer: true },
+          { text: '2. Secondary Actor (Actor phụ) là người khởi động Use Case để đạt được mục tiêu của họ.', answer: false },
+          { text: '3. SUPL (Supplementary Requirements) chứa các yêu cầu phi chức năng và các ràng buộc không thể mô tả gọn trong một Use Case cụ thể.', answer: true },
+          { text: '4. Một Feature (FEAT) luôn chỉ được phân rã thành duy nhất một Use Case (UC).', answer: false }
+        ],
+        explanation: 'Ý 2 Sai vì Primary Actor mới là tác nhân khởi động UC (Secondary Actor chỉ tham gia hỗ trợ). Ý 4 Sai vì một FEAT thường được phân rã thành một hoặc nhiều UC.'
+      },
+      {
+        deck: 'b4',
+        source: 'Bài 4 • Câu 25',
+        type: 'multi',
+        prompt: 'Trong phân tích yêu cầu chi tiết, Ma trận truy vết (Traceability Matrix) giúp ích cho hoạt động nào sau đây? (Chọn 3 đáp án đúng)',
+        options: [
+          'Phân tích tác động thay đổi (Impact Analysis): khi một NEED thay đổi, biết ngay những FEAT, UC, Test Case nào bị ảnh hưởng.',
+          'Kiểm tra độ phủ yêu cầu (Coverage Analysis): phát hiện các NEED chưa được phân rã hoặc các UC mồ côi không phục vụ NEED nào.',
+          'Hỗ trợ kiểm thử và nghiệm thu: đảm bảo mọi yêu cầu đều có Test Case tương ứng để xác nhận trước khi bàn giao.',
+          'Tự động biên dịch mã nguồn và triển khai hệ thống lên môi trường Production mà không cần lập trình viên.'
+        ],
+        answer: [0, 1, 2],
+        explanation: 'Traceability Matrix hỗ trợ đắc lực cho Impact Analysis (A), Coverage Analysis xuôi/ngược (B) và Kiểm thử/Nghiệm thu (C). Ý D sai vì ma trận truy vết không tự động biên dịch hay triển khai mã nguồn.'
       }
     ];
 
